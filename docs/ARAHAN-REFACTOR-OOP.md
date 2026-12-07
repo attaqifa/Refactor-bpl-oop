@@ -1,63 +1,61 @@
 # Arahan Refactor SORTIK ke Java OOP (Proyek Akhir PBO)
 
-**Hasil akhirnya 100% Java.** Backend SORTIK ditulis ulang dari nol dalam Java berbasis class, di folder `backend-java/`.
+**Hasil akhirnya 100% Java, berupa program terminal (menu teks).** SORTIK ditulis ulang dalam Java berbasis class, di folder `backend-java/`.
 
-- **Tetap**: tampilan (`public/`, HTML + JS) dan database PostgreSQL (tabel dan data sama).
-- **Baru**: semua kode server ditulis dalam Java.
-- **Dihapus di akhir**: folder `backend/` yang lama. Selama mengerjakan, folder itu **hanya dibaca** sebagai contekan fitur
-  ("fitur ini dulu kerjanya bagaimana"), tidak dijalankan bersama Java dan tidak dicampur.
+- **Tetap**: database PostgreSQL (tabel dan data sama) dan semua fitur toko.
+- **Baru**: seluruh kode ditulis dalam Java. Tampilannya menu di terminal, bukan halaman web.
+- **Hanya dibaca**: folder `backend/` dan `public/` yang lama. Dipakai sebagai contekan "fitur ini dulu kerjanya bagaimana",
+  tidak dijalankan dan tidak dicampur. Dihapus di akhir (tetap tersimpan di riwayat Git).
 
-Alamat API (`/api/...`) dan isi JSON-nya harus sama dengan yang sekarang, supaya tampilan tetap jalan tanpa diubah.
+Dosen mengizinkan antarmuka terminal (GUI boleh, tapi opsional). Panduan Proyek Akhir menilai **struktur OOP**, bukan tampilan web.
 
 ---
 
 ## 1. Konsepnya dulu (bahasa sederhana)
 
-Bayangkan restoran. Pembeli (browser) memesan, pesanan diteruskan ke dalam, lalu makanan diantar kembali.
+Bayangkan restoran. Pembeli memesan lewat pelayan, pesanan diteruskan ke koki, koki mengambil bahan di gudang.
 
 ```
-Browser → Router → Controller → Service → Repository → Database
+Pengguna → Menu → Service → Repository → Database
 ```
 
 | Nama | Artinya | Di restoran | Contoh di SORTIK |
 |---|---|---|---|
-| **Router** | Pengarah: alamat ini diurus siapa | Resepsionis | `/api/pesanan` → `OrderController` |
-| **Controller** | Menerima permintaan, membalas JSON | Pelayan | `OrderController` |
+| **Menu** | Menampilkan pilihan, membaca ketikan, mencetak hasil | Pelayan | `OrderMenu` |
 | **Service** | Memikirkan aturan bisnis | Koki | `OrderService`: stok cukup? total berapa? |
 | **Repository** | Satu-satunya yang menulis SQL | Penjaga gudang | `JdbcOrderRepository` |
 | **Entity** | Wadah data | Bahan makanan | `Order`, `Product`, `User` |
-| **Interface** | Daftar janji: *apa* yang bisa dilakukan, tanpa *caranya* | Menu | `ProductRepository`: `findById()`, `save()` |
+| **Interface** | Daftar janji: *apa* yang bisa dilakukan, tanpa *caranya* | Menu restoran | `ProductRepository`: `findById()`, `save()` |
 
 Kenapa pakai interface? Service hanya kenal janjinya (`ProductRepository`), bukan caranya (`JdbcProductRepository`).
 Jadi isinya bisa diganti, misalnya dengan data palsu (**stub**) saat modul teman belum jadi, tanpa mengubah Service.
 Ini sama persis dengan `Bank` yang hanya kenal `AccountRepository` di praktikum Pertemuan 11.
 
+Kalau nanti ingin GUI, cukup mengganti `Menu` dengan jendela Swing. Service dan Repository tidak berubah.
+
 ---
 
-## 2. Teknologi (mengikuti praktikum)
+## 2. Teknologi (mengikuti materi kuliah)
 
-Acuan: **Pertemuan 11** (SOLID, Bank Mini) untuk gaya class/interface, dan **Pertemuan 13** (JDBC, `DBHelper`) untuk database.
+Acuan: **Pertemuan 2–11** (class, enkapsulasi, inheritance, interface, SOLID, Collections), **Pertemuan 13** (JDBC, `DBHelper`).
 Tanpa Maven, tanpa framework.
 
 | Kebutuhan | Pilihan | Sudah diajarkan? |
 |---|---|---|
-| Bahasa & editor | **JDK 17**, NetBeans atau VS Code + Extension Pack for Java | ✅ |
+| Bahasa & editor | **JDK 17**, VS Code + Extension Pack for Java (atau NetBeans) | ✅ |
+| Class, interface, abstract, polimorfisme, SOLID, `ArrayList`/`Map` | Java biasa | ✅ Pertemuan 2–11 |
 | Database | **JDBC** (`DriverManager`, `PreparedStatement`, `ResultSet`) | ✅ Pertemuan 13 (di kelas MySQL, di sini PostgreSQL) |
-| Driver DB | `postgresql-42.x.jar`, ditambahkan manual (NetBeans: *Libraries → Add JAR/Folder*) | ✅ caranya sama dengan Connector/J |
-| Web server | `com.sun.net.httpserver.HttpServer` (bawaan JDK) | ❌ baru |
-| JSON | `gson-2.x.jar` | ❌ baru, cukup `toJson()` / `fromJson()` |
+| Driver DB | `postgresql-42.x.jar`, ditambahkan manual | ✅ caranya sama dengan Connector/J |
+| Input terminal | `Scanner` | dasar Java |
+| Baca `.env`, baca/tulis berkas | `java.nio.file.Files` | ❌ baru, kecil |
 | Hash sandi | `bcprov-jdk18on.jar` (Bouncy Castle), untuk Argon2id | ❌ baru, hanya Bebe |
-| Email | `java.net.http.HttpClient` (bawaan JDK) | ❌ baru, hanya Bebe |
+| Transaksi JDBC | `setAutoCommit(false)`, `commit()`, `rollback()` | ❌ baru, hanya Fadhil |
 
-Semua JAR disimpan di `backend-java/lib/` dan ikut di-commit, supaya versi semua anggota sama.
+Hanya **2 JAR** di `backend-java/lib/`, ikut di-commit supaya versi semua anggota sama.
+Bouncy Castle tetap dipakai karena sandi di database sudah berbentuk Argon2id; kalau diganti algoritma lain, akun lama tidak bisa login.
 
-### Tiga hal baru yang perlu dipelajari
+### Dua hal baru yang perlu dipelajari
 
-- **`HttpServer`**: `server.createContext("/api", handler)` lalu `server.start()`. Setiap request masuk ke
-  `handle(HttpExchange ex)`; dari situ kita baca alamat, header, dan isi, lalu menulis balasan.
-  Bagian ini ditulis **sekali** di `core/`, jadi anggota lain cukup menulis Controller.
-- **Upload gambar**: `HttpServer` tidak bisa membaca kiriman berkas dari form. Pembacanya ditulis sekali di
-  `core/MultipartParser`, dipakai untuk foto produk, avatar, logo/QRIS toko, dan bukti transfer.
 - **Transaksi database**: beberapa query yang harus berhasil semua atau gagal semua (contoh: checkout).
   ```java
   try (Connection conn = Database.getConnection()) {
@@ -71,6 +69,9 @@ Semua JAR disimpan di `backend-java/lib/` dan ikut di-commit, supaya versi semua
       }
   }
   ```
+- **Berkas (foto produk, bukti transfer, logo)**: pengguna mengetik lokasi berkas di komputernya, program membaca
+  isinya dengan `Files.readAllBytes(path)` lalu menyimpannya ke kolom BYTEA lewat `setBytes()`.
+  Untuk melihat berkas, program menyimpannya ke folder `unduhan/`.
 
 ---
 
@@ -78,13 +79,12 @@ Semua JAR disimpan di `backend-java/lib/` dan ikut di-commit, supaya versi semua
 
 | # | Modul | Isi fitur | Yang dibedakan lewat class turunan |
 |---|---|---|---|
-| 1 | **Pengguna & Autentikasi** (Bebe) | Login, daftar, keluar, sesi, lupa sandi, batas salah login, kelola pengguna, profil | Hak akses pembeli / staff / admin |
+| 1 | **Pengguna & Autentikasi** (Bebe) | Login, daftar, keluar, lupa sandi, batas salah login, kelola pengguna, profil | Hak akses pembeli / staff / admin |
 | 2 | **Data Master / Katalog** (Arthur) | Produk, kategori, foto, denah rak, pengaturan toko | Jenis berkas (foto vs bukti), sumber foto (unggahan vs tautan) |
 | 3 | **Transaksi** (Fadhil) *(wajib ada)* | Keranjang, checkout, bayar, status, batal, bukti transfer, batal otomatis | Cara bayar, cara ambil barang |
-| 4 | **Laporan & Keuangan** (Hapidz) | Pengeluaran, ringkasan keuangan, ekspor laporan | Format laporan (JSON, CSV, …) |
+| 4 | **Laporan & Keuangan** (Hapidz) | Pengeluaran, ringkasan keuangan, ekspor laporan | Format laporan (teks, CSV, …) |
 
-**Core (bersama, tidak dihitung nilai individu):**
-`Main`, `Database`, `Env`, `HttpException`, `Router`, `Request`, `Response`, `MultipartParser`, `StaticFileHandler`, `Validator`.
+**Core (bersama, tidak dihitung nilai individu):** `Main`, `MainMenu`, `Database`, `Env`, `AppException`, `ConsoleIO`, `Menu` (interface).
 
 ---
 
@@ -92,17 +92,17 @@ Semua JAR disimpan di `backend-java/lib/` dan ikut di-commit, supaya versi semua
 
 ```
 backend-java/
-  lib/            postgresql-42.x.jar, gson-2.x.jar, bcprov-jdk18on.jar
+  lib/            postgresql-42.x.jar, bcprov-jdk18on.jar
   src/id/ac/polinema/sortik/
     Main.java     ← seperti Main di Bank Mini: membuat semua objek (new) dan menyambungkannya
-    core/         Database, Env, HttpException, Router, Request, Response, MultipartParser, ...
+    core/         Database, Env, AppException, ConsoleIO, Menu
     auth/         (Bebe)   + mail/
     catalog/      (Arthur) + file/, photo/
     order/        (Fadhil) + payment/, delivery/
     report/       (Hapidz) + export/
 ```
 
-Setiap modul berisi folder yang sama: `entity/`, `repository/`, `service/`, `controller/`, `stub/`.
+Setiap modul berisi folder yang sama: `entity/`, `repository/`, `service/`, `menu/`, `stub/`.
 Folder tambahan (`mail/`, `payment/`, dst.) tempat hierarki dan interface. Detailnya ada di [backend-java/README.md](../backend-java/README.md).
 
 Menjalankan tanpa IDE (dari folder `backend-java/`, PowerShell):
@@ -116,8 +116,9 @@ Aturan menulis kode:
 - **Nama interface bersih, nama implementasi menyebut caranya.** `ProductRepository` → `JdbcProductRepository`, stub-nya `StubProductRepository` (isi `ArrayList`/`LinkedHashMap`, seperti `InMemoryAccountRepository`).
 - Repository **tidak** dibuat generik (`Repository<T>`), sesuai saran jobsheet.
 - Semua field `private`, diisi lewat constructor, dibaca lewat getter. Entity punya `static fromRow(ResultSet rs)` seperti Pertemuan 13.
-- Galat memakai exception sendiri (seperti `InsufficientBalanceException`), contoh `new HttpException(404, "Pesanan tidak ditemukan.")`.
-- Entity tanpa SQL. SQL hanya di Repository. Controller tidak menulis SQL dan tidak menghitung aturan.
+- Galat memakai exception sendiri (seperti `InsufficientBalanceException`), contoh `new AppException("Pesanan tidak ditemukan.")`.
+- Entity tanpa SQL. SQL hanya di Repository. Menu tidak menulis SQL dan tidak menghitung aturan.
+- Pengguna yang sedang login disimpan di satu objek `Session` (modul auth) dan dioper ke menu lewat constructor.
 
 ---
 
@@ -127,9 +128,9 @@ Aturan menulis kode:
 
 | Syarat | Rancangan |
 |---|---|
-| Class konkret | `Pembeli`, `Staff`, `Admin`, `JdbcUserRepository`, `AuthService`, `PasswordResetService`, `AuthController`, `UserController` |
+| Class konkret | `Pembeli`, `Staff`, `Admin`, `JdbcUserRepository`, `AuthService`, `PasswordResetService`, `Session`, `AuthMenu`, `UserMenu` |
 | Hierarki | `abstract class User` dengan `bolehLihatSemuaPesanan()`, `bolehKelolaToko()`, `bolehKelolaPengguna()`, `label()`. Turunan: `Pembeli`, `Staff`, `Admin`. Pemanggil cukup `user.bolehKelolaToko()`, tanpa `if (role.equals(...))`. |
-| Interface | `MailSender`: `ResendMailSender` (kirim email sungguhan) dan `LogMailSender` (cetak ke konsol, untuk demo) |
+| Interface | `MailSender`: `ResendMailSender` (kirim email sungguhan) dan `LogMailSender` (cetak ke terminal, untuk demo) |
 | DIP | `PasswordResetService(UserRepository repo, MailSender mailer)` |
 | OCP (demo) | Tambah `FakeMailSender` tanpa mengubah `PasswordResetService` |
 | Catatan | `UserFactory.fromRow(rs)` satu-satunya tempat `switch (role)`, karena tugasnya memang memilih objek yang dibuat |
@@ -138,8 +139,8 @@ Aturan menulis kode:
 
 | Syarat | Rancangan |
 |---|---|
-| Class konkret | `Product`, `Category`, `Floor`/`Shelf`/`Area`, `JdbcProductRepository`, `JdbcCategoryRepository`, `JdbcShelfRepository`, `JdbcStoreRepository`, `ProductService`, `FileService` |
-| Hierarki | `abstract class StoredFile` dengan `cacheControl()` dan `bolehDilihat(User u)`. Turunan: `FotoProduk` (semua boleh lihat) dan `BuktiTransfer` (hanya pemilik/staff/admin). |
+| Class konkret | `Product`, `Category`, `Floor`/`Shelf`/`Area`, `JdbcProductRepository`, `JdbcCategoryRepository`, `JdbcShelfRepository`, `JdbcStoreRepository`, `ProductService`, `FileService`, `ProductMenu` |
+| Hierarki | `abstract class StoredFile` dengan `bolehDilihat(User u)`. Turunan: `FotoProduk` (semua boleh lihat) dan `BuktiTransfer` (hanya pemilik/staff/admin). |
 | Interface | `PhotoSource` dengan `url()` dan `bolehDihapus()`: `UploadedPhoto` (berkas unggahan) dan `ExternalPhoto` (tautan `https://`) |
 | DIP | `ProductService(ProductRepository repo, FileStorage storage)` |
 | Catatan | Harga jual dihitung di `product.hargaJual()`. Berkas disimpan di kolom BYTEA lewat `setBytes()` / `getBytes()`. |
@@ -149,12 +150,12 @@ Aturan menulis kode:
 
 | Syarat | Rancangan |
 |---|---|
-| Class konkret | `Order`, `OrderItem`, `CartItem`, `JdbcOrderRepository`, `JdbcCartRepository`, `OrderService`, `CartService`, `OrderController`, `CartController` |
+| Class konkret | `Order`, `OrderItem`, `CartItem`, `JdbcOrderRepository`, `JdbcCartRepository`, `OrderService`, `CartService`, `OrderMenu`, `CartMenu` |
 | Interface | `PaymentMethod` dengan `nama()`, `butuhBuktiTransfer()`, `label()`: `TransferPayment` dan `KasirPayment` |
 | Hierarki | `abstract class DeliveryMethod` dengan `hitungOngkir(int ongkirToko)` dan `validasiAlamat(String alamat)`: `AmbilDiToko` (ongkir 0) dan `AntarKeAlamat` (pakai ongkir toko, alamat wajib) |
 | DIP | `OrderService(OrderRepository, CartRepository, ProductRepository, PaymentMethodRegistry)` |
 | Transaksi | Satu checkout = satu transaksi. Semua repository memakai **`Connection` yang sama** (lihat bagian 2). |
-| Batal otomatis | `ScheduledExecutorService` (bawaan JDK) di `Main.java` memanggil `orderService.batalKedaluwarsa()` tiap beberapa menit |
+| Batal otomatis | `orderService.batalKedaluwarsa()` dipanggil saat aplikasi mulai dan setiap kali menu pesanan dibuka |
 | OCP (demo) | Tambah `QrisPayment implements PaymentMethod` dan daftarkan di `Main.java`, tanpa mengubah `OrderService`. ⚠ Kolom `pesanan.bayar` hanya menerima 2 nilai, jadi menyimpan nilai baru butuh perubahan tabel. **Tanya dosen dulu**; kalau tidak boleh, demo cukup lewat stub. |
 | Wajib dijaga | Urutan kunci data (`SELECT ... FOR UPDATE`): pengguna → keranjang → produk urut id. Ini yang mencegah stok minus saat 2 orang checkout bersamaan. |
 
@@ -162,28 +163,26 @@ Aturan menulis kode:
 
 | Syarat | Rancangan |
 |---|---|
-| Class konkret | `Expense`, `FinanceReport`, `JdbcExpenseRepository`, `FinanceReportService`, `ReportController`, `ExpenseController` |
-| Interface | `ReportExporter` dengan `contentType()`, `fileName()`, `render(FinanceReport r)`: `JsonReportExporter` dan `CsvReportExporter` |
+| Class konkret | `Expense`, `FinanceReport`, `JdbcExpenseRepository`, `FinanceReportService`, `ReportMenu`, `ExpenseMenu` |
+| Interface | `ReportExporter` dengan `fileName()`, `render(FinanceReport r)`: `TeksReportExporter` (tampil di terminal) dan `CsvReportExporter` (simpan ke berkas) |
 | Hierarki | `abstract class TabularExporter`: `CsvReportExporter` dan `TsvReportExporter` |
-| DIP | `ReportController(FinanceReportService svc, ExporterRegistry exporters)`, format dipilih lewat `?format=csv` tanpa `switch` |
-| Catatan | Hitungan pendapatan, piutang, laba, dan grafik 6 bulan yang sekarang ada di JS tampilan dipindah ke `FinanceReportService`. Endpoint baru: `GET /api/laporan/keuangan?format=json` / `csv`. |
-| OCP (demo) | Tambah `HtmlPrintExporter` tanpa mengubah `ReportController` |
+| DIP | `ReportMenu(FinanceReportService svc, ExporterRegistry exporters)`, format dipilih dari `Map<String, ReportExporter>` tanpa `switch` |
+| Catatan | Hitungan pendapatan, piutang, laba, dan grafik 6 bulan yang dulu ada di `keuangan.js` dipindah ke `FinanceReportService`. Hasilnya dicetak sebagai tabel teks. |
+| OCP (demo) | Tambah `HtmlPrintExporter` tanpa mengubah `ReportMenu` |
 
 ---
 
 ## 6. Perilaku yang harus tetap sama
 
-Tampilan sudah bergantung pada hal-hal ini, jadi server Java wajib meniru:
-
 | Perilaku | Dibuat di |
 |---|---|
-| Galat dikirim sebagai `{"error": "pesan"}` + kode status; galat tak terduga → 500 `"Terjadi kesalahan di server."` | `core.Router` |
-| Header `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` di semua `/api/*` | `core.Router` |
-| Tolak request dari website lain (cek origin) | `core.Router` |
-| Body bukan JSON → 415, JSON rusak → 400 | `core.Request.readJson()` |
-| Cookie login bernama `sortik`, datanya di tabel `sesi` | Modul Pengguna (semua orang login ulang sekali, wajar) |
-| Sandi tersimpan sebagai hash Argon2id | Modul Pengguna, verifikasi pakai Bouncy Castle |
-| Pengaturan DB dari file `.env` | `core.Env` (jangan tulis password di kode) |
+| Tabel dan data database tidak berubah | semua modul |
+| Pengaturan DB dari file `.env` (jangan tulis password di kode) | `core.Env` |
+| Galat aturan bisnis → pesan jelas ke pengguna; galat tak terduga → `"Terjadi kesalahan."` (detail tidak dibocorkan) | `Main` / loop menu menangkap `AppException` dan `Exception` |
+| Sandi tersimpan sebagai hash Argon2id, verifikasi pakai Bouncy Castle | Modul Pengguna |
+| Batas salah login 5x → terkunci (tabel `login_gagal`) | Modul Pengguna |
+| Status pesanan hanya maju 1 tahap, harus lunas dulu, maksimal 3 pesanan belum bayar, batal otomatis setelah 2 hari | Modul Transaksi |
+| Hak akses: pembeli hanya melihat pesanannya, staff/admin lebih luas | `User.bolehXxx()` |
 
 ---
 
@@ -193,12 +192,14 @@ Hanya untuk **dibaca**, supaya tahu fitur yang harus dibuat ulang di Java.
 
 | File lama | Isinya | Dipindah ke |
 |---|---|---|
-| `backend/src/db.php`, `backend/src/http.php`, `backend/public/index.php` | Koneksi DB, format galat, daftar alamat API | Core |
-| `backend/src/auth.php`, `backend/src/password-reset.php` | Login, sesi, lupa sandi | Pengguna |
+| `backend/src/db.php` | Koneksi DB | Core |
+| `backend/src/auth.php`, `backend/src/password-reset.php` | Login, lupa sandi | Pengguna |
 | `backend/src/api/kelola.php` | Produk, kategori, pengguna, profil, toko, rak | Dibagi ke Pengguna & Katalog |
-| `backend/src/api/katalog.php`, `berkas.php`, `toko.php` | Katalog publik, berkas, toko | Katalog |
+| `backend/src/api/katalog.php`, `berkas.php`, `toko.php` | Katalog, berkas, toko | Katalog |
 | `backend/src/api/keranjang.php`, `pesanan.php`, `backend/cron/batal_kedaluwarsa.php` | Keranjang, pesanan, batal otomatis | Transaksi |
 | `backend/src/api/keuangan.php`, `public/assets/js/toko/keuangan.js` | Pengeluaran, hitungan laporan | Laporan |
+
+Folder `public/` (HTML + JS) berguna untuk melihat **fitur apa saja yang ada di tiap halaman** (admin, staff, user), sebagai daftar menu terminal.
 
 ---
 
@@ -208,7 +209,7 @@ Hanya untuk **dibaca**, supaya tahu fitur yang harus dibuat ulang di Java.
 - [ ] **Tidak ada field `public`**
 - [ ] **1 hierarki**: 1 induk + 2 turunan dengan `@Override`, dipanggil lewat tipe induk **tanpa `if`/`switch` jenis**
 - [ ] **1 interface** dengan 2 implementasi
-- [ ] **SRP**: entity / repository / service / controller terpisah; SQL hanya di repository
+- [ ] **SRP**: entity / repository / service / menu terpisah; SQL hanya di repository
 - [ ] **DIP**: minimal 1 dependensi masuk lewat constructor bertipe interface/abstract
 - [ ] **OCP**: siap demo menambah 1 jenis baru tanpa mengubah class pemakai
 - [ ] Class **benar-benar dipakai** aplikasi yang berjalan
@@ -219,15 +220,15 @@ Hanya untuk **dibaca**, supaya tahu fitur yang harus dibuat ulang di Java.
 
 ## 9. Langkah kerja
 
-1. **Setup proyek (bersama).** Buat `backend-java/` berisi `lib/` (3 JAR) dan `Main.java` yang bisa menjawab
-   `GET /api/kesehatan`, menampilkan halaman dari `public/`, dan terhubung ke database lewat `.env`.
-2. **Sepakati interface antar modul (bersama).** `User` (abstract), `ProductRepository`, `OrderRepository` (bagian baca), `PaymentMethod`.
+1. **Setup proyek (bersama).** `backend-java/` berisi `lib/` (2 JAR) dan `Main.java` yang terhubung ke database lewat `.env`
+   lalu menampilkan menu utama.
+2. **Core.** `Env`, `Database`, `AppException`, `ConsoleIO` (baca angka/teks/ya-tidak), `Menu` (interface), `MainMenu`.
+3. **Sepakati interface antar modul (bersama).** `User` (abstract), `ProductRepository`, `OrderRepository` (bagian baca), `PaymentMethod`.
    Setelah itu tiap orang bisa kerja bersamaan memakai stub.
-3. **Lengkapi Core.** Database, Env, HttpException, Router (galat, header, cek origin), Request/Response, MultipartParser, Validator.
-4. **Kerjakan modul per fitur.** Buat satu fitur, tes lewat halaman web atau Postman, commit, lanjut fitur berikutnya.
-5. **Gabung.** Semua modul masuk `main`, aplikasi jalan penuh dengan server Java. Hapus folder `backend/` lama (masih tersimpan di riwayat Git).
+4. **Kerjakan modul per fitur.** Buat satu fitur, jalankan dan coba di terminal, commit, lanjut fitur berikutnya.
+5. **Gabung.** Semua modul masuk `main`, aplikasi jalan penuh. Hapus folder `backend/` dan `public/` lama.
 6. **Uji ulang semua fitur**: login 3 peran, CRUD produk, checkout + bayar + status + batal, unggah bukti, laporan.
-   Jalankan juga tes rebutan stok: `node backend/tests/balapan-stok.cjs http://127.0.0.1:7070` (pindahkan skrip ini ke `tests/` sebelum `backend/` dihapus).
+   Tes rebutan stok: dua thread memanggil `checkout` bersamaan (skrip Java kecil di `tests/`), stok tidak boleh minus.
 7. **Dokumentasi**: class diagram kelompok dan dokumen individu.
 8. **Latihan demo OCP**: siapkan class baru (`QrisPayment`, `TsvReportExporter`, `FakeMailSender`) untuk ditambahkan saat demo.
 

@@ -13,10 +13,10 @@
 
 ## Gambaran Besarnya Dulu
 
-Tugas kita: **membuat ulang server SORTIK dalam Java, dipecah menjadi class.** Hasil akhirnya 100% Java.
-Tampilan (`public/`) dan database tetap sama. Folder `backend/` yang lama hanya dibaca sebagai contekan fitur, lalu dihapus di akhir.
+Tugas kita: **membuat ulang SORTIK sebagai program Java berbasis terminal (menu teks), dipecah menjadi class.** Hasil akhirnya 100% Java.
+Database dan fitur tetap sama. Folder `backend/` dan `public/` yang lama hanya dibaca sebagai contekan fitur, lalu dihapus di akhir.
 
-Alur satu permintaan: **Browser → Router → Controller → Service → Repository → Database.**
+Alur satu aksi: **Pengguna → Menu → Service → Repository → Database.**
 
 Teknologi: **Java 17 + JDBC (PostgreSQL)**, gaya sama seperti praktikum (Bank Mini di Pertemuan 11, `DBHelper` di Pertemuan 13). Tanpa Maven/framework; JAR ditaruh di `backend-java/lib/`. Proyek Java ada di folder `backend-java/`.
 
@@ -27,14 +27,14 @@ Pembagian jenis class:
 | **Entity** | Wadah data saja | `Product`, `Order`, `User` |
 | **Repository** | Tempat **semua SQL**. Berupa interface + implementasi JDBC | `ProductRepository` → `JdbcProductRepository` |
 | **Service** | Tempat **aturan bisnis** | `OrderService` |
-| **Controller** | Menerima permintaan dan membalas JSON | `OrderController` |
+| **Menu** | Menampilkan pilihan, membaca ketikan (`Scanner`), mencetak hasil | `OrderMenu` |
 | **Interface** | Daftar janji (apa yang bisa dilakukan), tanpa caranya | `ProductRepository` |
 
 **Aturan emas:**
 - ❌ Tidak boleh ada field `public`. Semua `private`/`protected`, diakses lewat getter/method.
-- ❌ SQL hanya boleh ada di Repository.
+- ❌ SQL hanya boleh ada di Repository. Menu tidak boleh menulis SQL atau menghitung aturan bisnis.
 - ❌ Tidak boleh ada `if (jenis.equals(...))` atau `switch` untuk membedakan jenis. Gantinya pakai class turunan (polimorfisme).
-- ✅ Fitur dan database **tidak berubah**. Alamat API dan isi JSON harus sama dengan sekarang, supaya tampilan tetap jalan.
+- ✅ Fitur dan database **tidak berubah**. Semua fitur lama harus tetap bisa dipakai lewat menu terminal.
 
 ---
 
@@ -48,16 +48,16 @@ Minggu 4  : Gabung semua, tes, class diagram, latihan demo
 ```
 
 ### Tahap 0: Dikerjakan Bersama (WAJIB sebelum mulai)
-1. ✅ ~~Masukkan kode SORTIK asli ke repo~~ (sudah ada; `backend/` = contekan, `public/` = tampilan yang dipakai terus).
-2. **Siapkan proyek Java** di `backend-java/`: folder `lib/` (JAR `postgresql`, `gson`, `bcprov`) dan `Main.java` yang bisa menjalankan `GET /api/kesehatan`, menyajikan folder `public/`, dan terhubung ke database lewat `.env`. Tambahkan `out/`, `build/`, `dist/`, `nbproject/private/` ke `.gitignore`.
+1. ✅ ~~Masukkan kode SORTIK asli ke repo~~ (sudah ada; `backend/` dan `public/` = contekan fitur, dihapus di akhir).
+2. **Siapkan proyek Java** di `backend-java/`: folder `lib/` (JAR `postgresql` dan `bcprov`) dan `Main.java` yang terhubung ke database lewat `.env` lalu menampilkan menu utama. Tambahkan `out/`, `build/`, `dist/`, `nbproject/private/` ke `.gitignore`.
 3. **Buat package `core`** (class bersama, tidak dihitung nilai individu):
    - `Database`: membuka koneksi, seperti `DBHelper.getConnection()` di Pertemuan 13
    - `Env`: membaca `.env`
-   - `HttpException`: galat dengan kode status (field `private` + getter)
-   - `Router`, `Request`, `Response` di atas `HttpServer` bawaan JDK: format galat `{"error": "..."}`, header keamanan, dan cek origin (detail di ARAHAN bagian 6)
-   - `MultipartParser` untuk upload gambar (dipakai Bebe, Arthur, Fadhil)
+   - `AppException`: galat aturan bisnis (field `private` + getter), pesannya langsung ditampilkan ke pengguna
+   - `ConsoleIO`: pembantu `Scanner` (baca teks, angka, ya/tidak, ulangi kalau salah ketik)
+   - `Menu` (interface): `jalankan()`; `MainMenu` memilih modul sesuai peran pengguna
 4. **Sepakati interface penghubung antar modul**, supaya bisa saling pakai stub:
-   - `User` (abstract): dibuat Bebe, dipakai semua
+   - `User` (abstract): dibuat Bebe, dipakai semua (pengguna yang sedang login disimpan di `Session`)
    - `ProductRepository` (interface): dibuat Arthur, dipakai Fadhil
    - `OrderRepository` (interface, bagian baca saja): dibuat Fadhil, dipakai Hapidz
 
@@ -68,16 +68,16 @@ Minggu 4  : Gabung semua, tes, class diagram, latihan demo
 
 ## 👤 Bebe: Pengguna & Autentikasi
 
-**Fitur yang dibuat:** login, daftar, keluar, sesi, batas salah login, lupa sandi + kirim email, kelola pengguna (admin), profil (`/saya`).
+**Fitur yang dibuat:** login, daftar, keluar, `Session` (pengguna yang sedang login), batas salah login, lupa sandi + kirim email, kelola pengguna (admin), profil.
 *Contekan:* `backend/src/auth.php`, `backend/src/password-reset.php`, bagian pengguna & profil di `backend/src/api/kelola.php`.
 
 **Class yang dibuat:**
 - `User` (abstract), turunannya `Pembeli`, `Staff`, `Admin` ⭐ *hierarki*
-- `UserRepository` (interface) + `JdbcUserRepository`: semua SQL tabel `pengguna`, `sesi`, `login_gagal`
+- `UserRepository` (interface) + `JdbcUserRepository`: semua SQL tabel `pengguna` dan `login_gagal`
 - `AuthService`: login, daftar, batas percobaan
 - `PasswordResetService`: lupa sandi
 - `MailSender` (interface), implementasinya `ResendMailSender` dan `LogMailSender` ⭐ *interface*
-- `AuthController`, `UserController`
+- `AuthMenu` (login/daftar/lupa sandi), `UserMenu` (kelola pengguna & profil)
 
 **Ide utamanya:**
 Jangan menulis `if (role.equals("pembeli"))` di mana-mana. Setiap peran jadi class turunan `User` yang menjawab sendiri:
@@ -90,17 +90,17 @@ user.bolehKelolaPengguna();      // hanya Admin: true
 
 **⚠ Hati-hati:**
 - Kerjakan **paling awal**, karena semua modul butuh `User` dan pengecekan login.
-- Banyak bagian sensitif keamanan (sesi, hash password, `password_version`, batas percobaan). Aturannya jangan diubah.
-- Sesi dibuat sendiri: cookie bernama `sortik`, datanya disimpan di tabel `sesi`.
+- Banyak bagian sensitif keamanan (hash password, batas percobaan). Aturannya jangan diubah.
+- Tidak ada cookie. Pengguna yang login disimpan di objek `Session` selama program berjalan.
 - Sandi di database berbentuk hash Argon2id. Pakai Argon2 dari Bouncy Castle (`bcprov-jdk18on.jar`) supaya akun yang sudah ada tetap bisa login.
 
-**Tes:** login 3 peran, daftar akun baru, salah password 5x (harus terkunci), lupa sandi, admin edit/hapus pengguna, edit profil.
+**Tes (jalankan di terminal):** login 3 peran, daftar akun baru, salah password 5x (harus terkunci), lupa sandi, admin edit/hapus pengguna, edit profil.
 
 ---
 
 ## 👤 Fadhil: Transaksi
 
-**Fitur yang dibuat:** keranjang, checkout, bayar, ubah status, batal, unggah bukti transfer, batal otomatis (tugas berkala `ScheduledExecutorService`).
+**Fitur yang dibuat:** keranjang, checkout, bayar, ubah status, batal, unggah bukti transfer, batal otomatis (`batalKedaluwarsa()` dipanggil saat aplikasi mulai dan setiap menu pesanan dibuka).
 *Contekan:* `backend/src/api/pesanan.php`, `backend/src/api/keranjang.php`, `backend/cron/batal_kedaluwarsa.php`.
 
 **Class yang dibuat:**
@@ -110,7 +110,8 @@ user.bolehKelolaPengguna();      // hanya Admin: true
 - `CartService`
 - `PaymentMethod` (interface), implementasinya `TransferPayment` dan `KasirPayment` ⭐ *interface*
 - `DeliveryMethod` (abstract), turunannya `AmbilDiToko` dan `AntarKeAlamat` ⭐ *hierarki*
-- `OrderController`, `CartController`
+- `OrderMenu`, `CartMenu`
+- Unggah bukti transfer: pengguna mengetik lokasi berkas, program membaca dengan `Files.readAllBytes` lalu menyimpannya ke kolom BYTEA
 
 **Ide utamanya:**
 - Boleh unggah bukti atau tidak? Tanya objeknya: `payment.butuhBuktiTransfer()` (Transfer: `true`, Kasir: `false`)
@@ -126,13 +127,13 @@ user.bolehKelolaPengguna();      // hanya Admin: true
 - Butuh data produk dari Arthur. Pakai **stub `ProductRepository`** dulu.
 - Aturan yang harus tetap sama: status hanya maju 1 tahap, harus lunas dulu, maksimal 3 pesanan belum bayar, batal otomatis setelah 2 hari.
 
-**Tes:** tambah keranjang, checkout ambil & antar, unggah bukti, staff konfirmasi bayar, ubah status sampai Selesai, batal oleh pembeli/toko, jalankan `node backend/tests/balapan-stok.cjs http://127.0.0.1:7070` ke server Java.
+**Tes:** tambah keranjang, checkout ambil & antar, unggah bukti, staff konfirmasi bayar, ubah status sampai Selesai, batal oleh pembeli/toko, tes rebutan stok: skrip Java kecil (`tests/`) yang memanggil `checkout` dari 2 thread bersamaan, stok tidak boleh minus.
 
 ---
 
 ## 👤 Arthur: Data Master (Katalog)
 
-**Fitur yang dibuat:** produk, kategori, foto, denah rak, pengaturan toko, katalog publik, unggah & tampilkan gambar.
+**Fitur yang dibuat:** produk, kategori, foto, denah rak, pengaturan toko, katalog publik, unggah gambar (lewat lokasi berkas) & simpan gambar ke folder `unduhan/`.
 *Contekan:* bagian produk/kategori/foto/toko/rak di `backend/src/api/kelola.php`, serta `katalog.php`, `berkas.php`, `toko.php`.
 
 **Class yang dibuat:**
@@ -141,7 +142,7 @@ user.bolehKelolaPengguna();      // hanya Admin: true
 - `ProductService`, `FileService`
 - `StoredFile` (abstract), turunannya `FotoProduk` dan `BuktiTransfer` ⭐ *hierarki*
 - `PhotoSource` (interface), implementasinya `UploadedPhoto` dan `ExternalPhoto` ⭐ *interface*
-- `ProductController`, `CategoryController`, `ShelfController`, `StoreController`
+- `ProductMenu`, `CategoryMenu`, `ShelfMenu`, `StoreMenu`
 
 **Ide utamanya:**
 - Siapa boleh melihat berkas? `file.bolehDilihat(user)`. Foto: semua boleh. Bukti transfer: hanya pemilik/staff/admin.
@@ -163,7 +164,7 @@ user.bolehKelolaPengguna();      // hanya Admin: true
 
 ## 👤 Hapidz: Laporan & Keuangan
 
-**Fitur yang dibuat:** CRUD pengeluaran, dan **hitungan laporan pindah dari JS tampilan ke Java** (pendapatan, piutang, laba, grafik 6 bulan, ekspor CSV).
+**Fitur yang dibuat:** CRUD pengeluaran, dan **hitungan laporan pindah dari JS tampilan ke Java** (pendapatan, piutang, laba, grafik 6 bulan, ekspor CSV), dicetak sebagai tabel teks di terminal.
 *Contekan:* `backend/src/api/keuangan.php`, `public/assets/js/toko/keuangan.js`.
 
 **Class yang dibuat:**
@@ -171,24 +172,24 @@ user.bolehKelolaPengguna();      // hanya Admin: true
 - `FinanceReport`: hasil ringkasan (pendapatan, piutang, pengeluaran, laba)
 - `ExpenseRepository`, `FinanceRepository` (interface) + implementasi `Jdbc...`-nya (SQL baca pesanan lunas/belum lunas)
 - `FinanceReportService`: tempat hitung-hitungannya
-- `ReportExporter` (interface), implementasinya `JsonReportExporter` dan `CsvReportExporter` ⭐ *interface*
+- `ReportExporter` (interface), implementasinya `TeksReportExporter` (tampil di terminal) dan `CsvReportExporter` (simpan ke berkas) ⭐ *interface*
 - `TabularExporter` (abstract), turunannya `CsvReportExporter` dan `TsvReportExporter` ⭐ *hierarki*
-- `ReportController`, `ExpenseController`
+- `ReportMenu`, `ExpenseMenu`
 
 **Ide utamanya:**
-- Endpoint baru `GET /api/laporan/keuangan?format=json` atau `?format=csv`.
-- Format dipilih dari daftar exporter, **tanpa `switch (format)`**.
-- `keuangan.js` diubah sedikit supaya mengambil angka dari server, bukan menghitung sendiri. PDF tetap dibuat di browser.
+- Menu laporan menawarkan format: tampil di layar atau simpan CSV.
+- Format dipilih dari `Map<String, ReportExporter>`, **tanpa `switch (format)`**.
+- Hitungan yang dulu ada di `keuangan.js` pindah ke `FinanceReportService`.
 
-**Demo OCP:** tambah `TsvReportExporter` (atau format lain) tanpa mengubah `ReportController`.
+**Demo OCP:** tambah `TsvReportExporter` (atau format lain) tanpa mengubah `ReportMenu`.
 
 **⚠ Hati-hati:**
 - Fitur pengeluaran saja terlalu kecil, jadi **harus memindahkan hitungan dari JS** supaya syarat 3 class, hierarki, dan interface terpenuhi.
-- Angka hasil server harus **sama persis** dengan tampilan lama. Cocokkan sebelum dan sesudah.
+- Angka hasil Java harus **sama persis** dengan tampilan lama. Cocokkan sebelum dan sesudah.
 - Butuh data pesanan dari Fadhil. Pakai **stub** dulu.
 - Modul paling ringan, jadi kalau sudah selesai **bantu membuat Core dan class diagram kelompok**.
 
-**Tes:** tambah/hapus pengeluaran, angka di kartu ringkasan sama dengan sebelum refactor, grafik 6 bulan, unduh CSV & PDF.
+**Tes:** tambah/hapus pengeluaran, angka di kartu ringkasan sama dengan sebelum refactor, grafik 6 bulan, simpan CSV.
 
 ---
 
