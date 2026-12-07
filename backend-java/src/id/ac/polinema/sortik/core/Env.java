@@ -29,7 +29,7 @@ public class Env {
                 values.put(key, value);
             }
         } catch (IOException e) {
-            throw new RuntimeException("Cannot read " + path, e);
+            throw new AppException("Cannot read " + path, e);
         }
     }
 
