@@ -96,12 +96,14 @@ backend-java/
   src/id/ac/polinema/sortik/
     Main.java     ← seperti Main di Bank Mini: membuat semua objek (new) dan menyambungkannya
     core/         Database, Env, HttpException, Router, Request, Response, MultipartParser, ...
-    auth/         User, Pembeli, Staff, Admin, UserRepository, JdbcUserRepository, AuthService, ...
-    catalog/      Product, ProductRepository, JdbcProductRepository, PhotoSource, ...
-    order/        Order, OrderRepository, JdbcOrderRepository, PaymentMethod, DeliveryMethod, ...
-    report/       Expense, ReportExporter, CsvReportExporter, ...
-    */stub/       data palsu untuk tes modul sendiri
+    auth/         (Bebe)   + mail/
+    catalog/      (Arthur) + file/, photo/
+    order/        (Fadhil) + payment/, delivery/
+    report/       (Hapidz) + export/
 ```
+
+Setiap modul berisi folder yang sama: `entity/`, `repository/`, `service/`, `controller/`, `stub/`.
+Folder tambahan (`mail/`, `payment/`, dst.) tempat hierarki dan interface. Detailnya ada di [backend-java/README.md](../backend-java/README.md).
 
 Menjalankan tanpa IDE (dari folder `backend-java/`, PowerShell):
 

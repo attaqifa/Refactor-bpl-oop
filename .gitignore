@@ -1,1 +1,15 @@
 CLAUDE.md
+
+# Java build output
+out/
+build/
+dist/
+*.class
+
+# IDE
+nbproject/private/
+.vscode/
+.idea/
+
+# Secrets
+.env
