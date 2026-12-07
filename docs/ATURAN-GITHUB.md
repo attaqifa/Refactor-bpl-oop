@@ -17,7 +17,7 @@
 | Arthur | Data Master | `refactor/catalog` |
 | Fadhil | Transaksi | `refactor/order` |
 | Hapidz | Laporan & Keuangan | `refactor/report` |
-| Bersama | Kode bersama (Database, Router, dll.) | `refactor/core` |
+| Bersama | Proyek Java + kode bersama (`Main`, `Database`, dll.) | `refactor/core` |
 
 ---
 
@@ -126,6 +126,7 @@ Conflict terjadi kalau dua orang mengubah baris yang sama.
 ## 🚫 DILARANG
 - `git push --force`, karena bisa menghapus kerjaan orang lain
 - Commit file `.env` (berisi password database)
+- Commit hasil kompilasi Java (`out/`, `build/`, `dist/`, `*.class`) dan file IDE pribadi (`nbproject/private/`, `.vscode/`, `.idea/`). Folder `lib/` berisi JAR **boleh** di-commit.
 - Mengubah file modul orang lain tanpa bilang dulu
 - Commit semua kerjaan sekali di akhir, karena nilai kerja tim dihitung dari commit yang merata
 - Merge PR sendiri tanpa dicek teman
