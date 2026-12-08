@@ -1,13 +1,13 @@
 # backend-java
 
-Server SORTIK versi Java. Satu folder = satu package.
+Program terminal SORTIK versi Java (menu teks). Satu folder = satu package.
 
 ```
 backend-java/
   lib/                       JAR dari luar (lihat di bawah)
   src/id/ac/polinema/sortik/
-    Main.java                titik mulai: membuat semua objek dan menyambungkannya
-    core/                    dipakai semua modul: Database, Router, Request, Response, HttpException
+    Main.java                titik mulai: membuat semua objek dan menyambungkannya, lalu membuka MainMenu
+    core/                    dipakai semua modul: Database, Env, AppException, ConsoleIO, Menu
     auth/      (Bebe)        login & pengguna
     catalog/   (Arthur)      produk, kategori, rak, toko
     order/     (Fadhil)      keranjang & pesanan
@@ -21,7 +21,7 @@ Isi setiap modul selalu sama, jadi gampang dicari:
 | `entity/` | Wadah data | `Order`, `OrderItem` |
 | `repository/` | Interface + class yang menulis SQL | `OrderRepository`, `JdbcOrderRepository` |
 | `service/` | Aturan bisnis | `OrderService` |
-| `controller/` | Terima permintaan, balas JSON | `OrderController` |
+| `menu/` | Tampilkan pilihan, baca ketikan (`Scanner`), cetak hasil | `OrderMenu` |
 | `stub/` | Data palsu untuk tes kalau modul teman belum jadi | `StubProductRepository` |
 
 Folder tambahan untuk hierarki/interface (bahan nilai OOP):
@@ -33,7 +33,7 @@ Folder tambahan untuk hierarki/interface (bahan nilai OOP):
 | `catalog/photo/` | `PhotoSource`, `UploadedPhoto`, `ExternalPhoto` |
 | `order/payment/` | `PaymentMethod`, `TransferPayment`, `KasirPayment` |
 | `order/delivery/` | `DeliveryMethod`, `AmbilDiToko`, `AntarKeAlamat` |
-| `report/export/` | `ReportExporter`, `CsvReportExporter`, ... |
+| `report/export/` | `ReportExporter`, `TeksReportExporter`, `CsvReportExporter`, ... |
 
 Baris pertama file Java harus sesuai foldernya, misalnya file di `order/service/`:
 
@@ -46,8 +46,7 @@ package id.ac.polinema.sortik.order.service;
 Unduh JAR berikut lalu taruh di `lib/` (NetBeans: *Libraries → Add JAR/Folder*):
 
 - `postgresql-42.x.jar` (driver database)
-- `gson-2.x.jar` (JSON)
-- `bcprov-jdk18on-1.x.jar` (hash sandi, untuk modul auth)
+- `bcprov-jdk18on-1.x.jar` (hash sandi Argon2id, hanya untuk modul auth)
 
 ## Menjalankan tanpa IDE
 
