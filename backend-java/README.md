@@ -1,6 +1,6 @@
 # backend-java
 
-Program terminal SORTIK versi Java (menu teks). Satu folder = satu package.
+Program terminal SORTIK versi Java (menu teks). Satu folder = satu package. Konsep dan aturan kode: [docs/01-PANDUAN-TEKNIS](../docs/01-PANDUAN-TEKNIS.md).
 
 ```
 backend-java/
@@ -9,7 +9,7 @@ backend-java/
     Main.java                titik mulai: membuat semua objek dan menyambungkannya, lalu membuka MainMenu
     core/                    dipakai semua modul: Database, Env, AppException, ConsoleIO, Menu
     auth/      (Bebe)        login & pengguna
-    catalog/   (Arthur)      produk, kategori, rak, toko
+    catalog/   (Arthur)      produk, kategori, foto, toko
     order/     (Fadhil)      keranjang & pesanan
     report/    (Hapidz)      pengeluaran & laporan
 ```
@@ -43,14 +43,14 @@ package id.ac.polinema.sortik.order.service;
 
 ## lib/
 
-Unduh JAR berikut lalu taruh di `lib/` (NetBeans: *Libraries → Add JAR/Folder*):
+Dua JAR sudah ikut di-commit, tidak perlu mengunduh lagi (NetBeans: *Libraries → Add JAR/Folder*):
 
 - `postgresql-42.x.jar` (driver database)
 - `bcprov-jdk18on-1.x.jar` (hash sandi Argon2id, hanya untuk modul auth)
 
 ## Menjalankan tanpa IDE
 
-Dari folder `backend-java/` (PowerShell):
+Pastikan `.env` sudah ada (lihat [README root](../README.md#mulai-cepat)). Dari folder `backend-java/` (PowerShell):
 
 ```powershell
 javac -cp "lib/*" -d out (Get-ChildItem -Recurse src -Filter *.java).FullName

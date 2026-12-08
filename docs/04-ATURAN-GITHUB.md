@@ -1,4 +1,6 @@
-# 📌 Aturan GitHub Kelompok (Wajib Dibaca)
+# Aturan GitHub Kelompok (Wajib Dibaca)
+
+> Baca ini sebelum commit pertama. Konsep proyek: [01-PANDUAN-TEKNIS](01-PANDUAN-TEKNIS.md).
 
 ## Aturan Utama (ingat 5 ini saja)
 1. **Jangan pernah kerja langsung di `main`.** `main` = versi yang sudah pasti jalan.

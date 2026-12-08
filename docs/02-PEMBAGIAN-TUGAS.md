@@ -7,8 +7,8 @@
 | **Arthur** | Data Master (Katalog) | `refactor/catalog` | ⭐⭐⭐ |
 | **Hapidz** | Laporan & Keuangan | `refactor/report` | ⭐⭐ |
 
-> Detail teknis lengkap ada di `ARAHAN-REFACTOR-OOP.md`. Urutan kerja langkah demi langkah ada di `TIMELINE.md`.
-> File ini versi ringkasnya: **siapa mengerjakan apa.**
+> File ini menjawab **siapa mengerjakan apa**, class apa saja, dan syarat nilainya.
+> Konsep dan aturan kode: [01-PANDUAN-TEKNIS](01-PANDUAN-TEKNIS.md). Urutan kerja: [03-TIMELINE](03-TIMELINE.md).
 
 ---
 
@@ -47,7 +47,7 @@ login → lihat produk → keranjang → checkout → bayar → ubah status → 
 
 Fitur yang tidak ada di alur ini dan tidak dibutuhkan untuk syarat OOP **dibuang** supaya proyek selesai tepat waktu.
 
-## ✂ Fitur yang Dibuang
+## Fitur yang Dibuang
 
 | Fitur lama | Alasan dibuang |
 |---|---|
@@ -101,6 +101,10 @@ Jangan menulis `if (role.equals("pembeli"))` di mana-mana. Setiap peran jadi cla
 user.bolehLihatSemuaPesanan();   // Pembeli: false, Staff/Admin: true
 user.bolehKelolaPengguna();      // hanya Admin: true
 ```
+Method di `User`: `bolehLihatSemuaPesanan()`, `bolehKelolaToko()`, `bolehKelolaPengguna()`, `label()`.
+`UserFactory.fromRow(rs)` adalah **satu-satunya** tempat `switch (role)`, karena tugasnya memang memilih objek yang dibuat.
+
+**DIP:** `PasswordResetService(UserRepository repo, MailSender mailer)`
 
 **Demo OCP:** tambah class `FakeMailSender` baru tanpa mengubah `PasswordResetService`.
 
@@ -131,7 +135,10 @@ user.bolehKelolaPengguna();      // hanya Admin: true
 **Ide utamanya:**
 - Boleh unggah bukti atau tidak? Tanya objeknya: `payment.butuhBuktiTransfer()` (Transfer: `true`, Kasir: `false`)
 - Berapa ongkirnya? `delivery.hitungOngkir(ongkirToko)` (Ambil di toko: 0, Antar: ongkir toko)
-- `OrderService` menerima `PaymentMethod` dan repository lewat **constructor** (ini syarat DIP)
+- `DeliveryMethod` punya `hitungOngkir(int ongkirToko)` dan `validasiAlamat(String alamat)` (Antar: alamat wajib diisi)
+- `PaymentMethod` punya `nama()`, `butuhBuktiTransfer()`, `label()`
+
+**DIP:** `OrderService(OrderRepository, CartRepository, ProductRepository, PaymentMethodRegistry)`. Semua masuk lewat **constructor**.
 
 **Demo OCP:** tambah `QrisPayment` dan daftarkan di `Main.java` tanpa mengubah `OrderService`. Karena kolom `bayar` hanya menerima 2 nilai, demonya memakai `StubOrderRepository` (tidak disimpan ke database).
 
@@ -165,6 +172,8 @@ user.bolehKelolaPengguna();      // hanya Admin: true
 - Harga jual dihitung di `product.hargaJual()`.
 - Berkas disimpan di tabel `berkas` (kolom BYTEA), di JDBC pakai `setBytes()` / `getBytes()`.
 
+**DIP:** `ProductService(ProductRepository repo, FileStorage storage)`
+
 **Demo OCP:** tambah jenis sumber foto atau jenis berkas baru tanpa mengubah `FileService`.
 
 **⚠ Hati-hati:**
@@ -194,6 +203,9 @@ user.bolehKelolaPengguna();      // hanya Admin: true
 - Menu laporan menawarkan format: tampil di layar, simpan CSV, atau simpan TSV.
 - Format dipilih dari `Map<String, ReportExporter>`, **tanpa `switch (format)`**.
 - Hitungan yang dulu ada di `keuangan.js` pindah ke `FinanceReportService`.
+- Data pesanan dibaca langsung oleh `JdbcFinanceRepository`, jadi tidak menunggu modul Transaksi.
+
+**DIP:** `ReportMenu(FinanceReportService svc, ExporterRegistry exporters)`
 
 **Demo OCP:** tambah `HtmlPrintExporter` (atau format lain) tanpa mengubah `ReportMenu`.
 
@@ -206,20 +218,20 @@ user.bolehKelolaPengguna();      // hanya Admin: true
 
 ---
 
-## ✅ Checklist Pribadi (semua orang)
+## Checklist Pribadi (semua orang)
 
-- [ ] Minimal 3 class konkret di modulku
+- [ ] Minimal 3 class konkret di modulku (Core tidak dihitung)
 - [ ] Tidak ada field `public`
-- [ ] 1 hierarki: 1 induk + 2 turunan, dipanggil tanpa `if`/`switch` jenis
+- [ ] 1 hierarki: 1 induk + 2 turunan dengan `@Override`, dipanggil lewat tipe induk tanpa `if`/`switch` jenis
 - [ ] 1 interface + 2 class yang mengimplementasikan
-- [ ] SQL hanya di Repository
-- [ ] Minimal 1 dependensi masuk lewat constructor (tipe interface/abstract)
-- [ ] Sudah latihan demo menambah 1 jenis baru (OCP)
+- [ ] SRP: entity / repository / service / menu terpisah, SQL hanya di Repository
+- [ ] DIP: minimal 1 dependensi masuk lewat constructor (tipe interface/abstract)
+- [ ] OCP: sudah latihan demo menambah 1 jenis baru tanpa mengubah class pemakai
 - [ ] Class-ku benar-benar dipakai di aplikasi, bukan cuma ada
 - [ ] Dokumen individu maks 2 halaman: class diagram modul + alasan desain
-- [ ] **Paham kodeku sendiri**, karena tanya jawab bernilai 15 poin dan bisa disuruh mengubah kode langsung
+- [ ] **Paham kodeku sendiri**: tanya jawab bernilai 15 poin dan bisa disuruh mengubah kode langsung
 
-## 📦 Tugas Bersama di Akhir
+## Tugas Bersama di Akhir
 - Class diagram kelompok (PNG/PDF)
 - Aplikasi bisa jalan utuh untuk demo (alur demo utama)
-- Commit dan PR merata dari 4 orang (lihat aturan GitHub)
+- Commit dan PR merata dari 4 orang (lihat [04-ATURAN-GITHUB](04-ATURAN-GITHUB.md))
