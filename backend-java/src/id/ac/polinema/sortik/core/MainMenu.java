@@ -34,6 +34,13 @@ public class MainMenu {
             } catch (AppException e) {
                 System.out.println("Gagal: " + e.getMessage());
             }
+            try {
+                menus.get(pilihan - 1).run();
+            } catch (AppException e) {
+                System.out.println("Gagal: " + e.getMessage());
+            } catch (Exception e) {
+                System.out.println("Terjadi kesalahan. ");
+            }
         }
     }
     
