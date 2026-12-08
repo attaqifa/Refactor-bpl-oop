@@ -2,7 +2,8 @@
 
 **Hasil akhirnya 100% Java, berupa program terminal (menu teks).** SORTIK ditulis ulang dalam Java berbasis class, di folder `backend-java/`.
 
-- **Tetap**: database PostgreSQL (tabel dan data sama) dan semua fitur toko.
+- **Tetap**: database PostgreSQL (tabel dan data sama) dan fitur inti toko.
+- **Dibuang**: fitur yang tidak ada di alur demo dan tidak dibutuhkan untuk syarat OOP (denah rak, logo/QRIS, email sungguhan, dll.). Daftarnya di `PEMBAGIAN-TUGAS.md`.
 - **Baru**: seluruh kode ditulis dalam Java. Tampilannya menu di terminal, bukan halaman web.
 - **Hanya dibaca**: folder `backend/` dan `public/` yang lama. Dipakai sebagai contekan "fitur ini dulu kerjanya bagaimana",
   tidak dijalankan dan tidak dicampur. Dihapus di akhir (tetap tersimpan di riwayat Git).
@@ -79,10 +80,10 @@ Bouncy Castle tetap dipakai karena sandi di database sudah berbentuk Argon2id; k
 
 | # | Modul | Isi fitur | Yang dibedakan lewat class turunan |
 |---|---|---|---|
-| 1 | **Pengguna & Autentikasi** (Bebe) | Login, daftar, keluar, lupa sandi, batas salah login, kelola pengguna, profil | Hak akses pembeli / staff / admin |
-| 2 | **Data Master / Katalog** (Arthur) | Produk, kategori, foto, denah rak, pengaturan toko | Jenis berkas (foto vs bukti), sumber foto (unggahan vs tautan) |
+| 1 | **Pengguna & Autentikasi** (Bebe) | Login, daftar, keluar, lupa sandi, batas salah login, kelola pengguna | Hak akses pembeli / staff / admin |
+| 2 | **Data Master / Katalog** (Arthur) | Produk, kategori, 1 foto per produk, ongkir toko | Jenis berkas (foto vs bukti), sumber foto (unggahan vs tautan) |
 | 3 | **Transaksi** (Fadhil) *(wajib ada)* | Keranjang, checkout, bayar, status, batal, bukti transfer, batal otomatis | Cara bayar, cara ambil barang |
-| 4 | **Laporan & Keuangan** (Hapidz) | Pengeluaran, ringkasan keuangan, ekspor laporan | Format laporan (teks, CSV, …) |
+| 4 | **Laporan & Keuangan** (Hapidz) | Pengeluaran, ringkasan keuangan, ekspor laporan | Format laporan (teks, CSV, TSV) |
 
 **Core (bersama, tidak dihitung nilai individu):** `Main`, `MainMenu`, `Database`, `Env`, `AppException`, `ConsoleIO`, `Menu` (interface).
 
@@ -130,7 +131,7 @@ Aturan menulis kode:
 |---|---|
 | Class konkret | `Pembeli`, `Staff`, `Admin`, `JdbcUserRepository`, `AuthService`, `PasswordResetService`, `Session`, `AuthMenu`, `UserMenu` |
 | Hierarki | `abstract class User` dengan `bolehLihatSemuaPesanan()`, `bolehKelolaToko()`, `bolehKelolaPengguna()`, `label()`. Turunan: `Pembeli`, `Staff`, `Admin`. Pemanggil cukup `user.bolehKelolaToko()`, tanpa `if (role.equals(...))`. |
-| Interface | `MailSender`: `ResendMailSender` (kirim email sungguhan) dan `LogMailSender` (cetak ke terminal, untuk demo) |
+| Interface | `MailSender`: `LogMailSender` (cetak ke terminal) dan `FileMailSender` (tulis ke berkas `email/`). Tidak mengirim email sungguhan. |
 | DIP | `PasswordResetService(UserRepository repo, MailSender mailer)` |
 | OCP (demo) | Tambah `FakeMailSender` tanpa mengubah `PasswordResetService` |
 | Catatan | `UserFactory.fromRow(rs)` satu-satunya tempat `switch (role)`, karena tugasnya memang memilih objek yang dibuat |
@@ -139,11 +140,11 @@ Aturan menulis kode:
 
 | Syarat | Rancangan |
 |---|---|
-| Class konkret | `Product`, `Category`, `Floor`/`Shelf`/`Area`, `JdbcProductRepository`, `JdbcCategoryRepository`, `JdbcShelfRepository`, `JdbcStoreRepository`, `ProductService`, `FileService`, `ProductMenu` |
+| Class konkret | `Product`, `Category`, `Store`, `JdbcProductRepository`, `JdbcCategoryRepository`, `JdbcStoreRepository`, `ProductService`, `FileService`, `ProductMenu`, `CategoryMenu`, `StoreMenu` |
 | Hierarki | `abstract class StoredFile` dengan `bolehDilihat(User u)`. Turunan: `FotoProduk` (semua boleh lihat) dan `BuktiTransfer` (hanya pemilik/staff/admin). |
 | Interface | `PhotoSource` dengan `url()` dan `bolehDihapus()`: `UploadedPhoto` (berkas unggahan) dan `ExternalPhoto` (tautan `https://`) |
 | DIP | `ProductService(ProductRepository repo, FileStorage storage)` |
-| Catatan | Harga jual dihitung di `product.hargaJual()`. Berkas disimpan di kolom BYTEA lewat `setBytes()` / `getBytes()`. |
+| Catatan | Harga jual dihitung di `product.hargaJual()`. Berkas disimpan di kolom BYTEA lewat `setBytes()` / `getBytes()`. Cukup 1 foto per produk. Denah rak tidak dibuat; `rak_kode` hanya ditampilkan. |
 | OCP (demo) | Tambah sumber foto atau jenis berkas baru tanpa mengubah `FileService` |
 
 ### 5.3 Transaksi (Fadhil, wajib)
@@ -156,7 +157,7 @@ Aturan menulis kode:
 | DIP | `OrderService(OrderRepository, CartRepository, ProductRepository, PaymentMethodRegistry)` |
 | Transaksi | Satu checkout = satu transaksi. Semua repository memakai **`Connection` yang sama** (lihat bagian 2). |
 | Batal otomatis | `orderService.batalKedaluwarsa()` dipanggil saat aplikasi mulai dan setiap kali menu pesanan dibuka |
-| OCP (demo) | Tambah `QrisPayment implements PaymentMethod` dan daftarkan di `Main.java`, tanpa mengubah `OrderService`. ⚠ Kolom `pesanan.bayar` hanya menerima 2 nilai, jadi menyimpan nilai baru butuh perubahan tabel. **Tanya dosen dulu**; kalau tidak boleh, demo cukup lewat stub. |
+| OCP (demo) | Tambah `QrisPayment implements PaymentMethod` dan daftarkan di `Main.java`, tanpa mengubah `OrderService`. Kolom `pesanan.bayar` hanya menerima 2 nilai, jadi demo memakai `StubOrderRepository` (tidak disimpan ke database). |
 | Wajib dijaga | Urutan kunci data (`SELECT ... FOR UPDATE`): pengguna → keranjang → produk urut id. Ini yang mencegah stok minus saat 2 orang checkout bersamaan. |
 
 ### 5.4 Laporan & Keuangan (Hapidz)
@@ -167,7 +168,7 @@ Aturan menulis kode:
 | Interface | `ReportExporter` dengan `fileName()`, `render(FinanceReport r)`: `TeksReportExporter` (tampil di terminal) dan `CsvReportExporter` (simpan ke berkas) |
 | Hierarki | `abstract class TabularExporter`: `CsvReportExporter` dan `TsvReportExporter` |
 | DIP | `ReportMenu(FinanceReportService svc, ExporterRegistry exporters)`, format dipilih dari `Map<String, ReportExporter>` tanpa `switch` |
-| Catatan | Hitungan pendapatan, piutang, laba, dan grafik 6 bulan yang dulu ada di `keuangan.js` dipindah ke `FinanceReportService`. Hasilnya dicetak sebagai tabel teks. |
+| Catatan | Hitungan pendapatan, piutang, laba, dan ringkasan per bulan yang dulu ada di `keuangan.js` dipindah ke `FinanceReportService`. Hasilnya dicetak sebagai tabel teks (grafik diganti tabel). Data pesanan dibaca langsung oleh `JdbcFinanceRepository`, jadi tidak menunggu modul Transaksi. |
 | OCP (demo) | Tambah `HtmlPrintExporter` tanpa mengubah `ReportMenu` |
 
 ---
@@ -176,7 +177,7 @@ Aturan menulis kode:
 
 | Perilaku | Dibuat di |
 |---|---|
-| Tabel dan data database tidak berubah | semua modul |
+| Tabel dan data database tidak berubah (kolom fitur yang dibuang dibiarkan) | semua modul |
 | Pengaturan DB dari file `.env` (jangan tulis password di kode) | `core.Env` |
 | Galat aturan bisnis → pesan jelas ke pengguna; galat tak terduga → `"Terjadi kesalahan."` (detail tidak dibocorkan) | `Main` / loop menu menangkap `AppException` dan `Exception` |
 | Sandi tersimpan sebagai hash Argon2id, verifikasi pakai Bouncy Castle | Modul Pengguna |
@@ -194,7 +195,7 @@ Hanya untuk **dibaca**, supaya tahu fitur yang harus dibuat ulang di Java.
 |---|---|---|
 | `backend/src/db.php` | Koneksi DB | Core |
 | `backend/src/auth.php`, `backend/src/password-reset.php` | Login, lupa sandi | Pengguna |
-| `backend/src/api/kelola.php` | Produk, kategori, pengguna, profil, toko, rak | Dibagi ke Pengguna & Katalog |
+| `backend/src/api/kelola.php` | Produk, kategori, pengguna, toko (bagian profil & rak tidak dipakai) | Dibagi ke Pengguna & Katalog |
 | `backend/src/api/katalog.php`, `berkas.php`, `toko.php` | Katalog, berkas, toko | Katalog |
 | `backend/src/api/keranjang.php`, `pesanan.php`, `backend/cron/batal_kedaluwarsa.php` | Keranjang, pesanan, batal otomatis | Transaksi |
 | `backend/src/api/keuangan.php`, `public/assets/js/toko/keuangan.js` | Pengeluaran, hitungan laporan | Laporan |
@@ -220,17 +221,11 @@ Folder `public/` (HTML + JS) berguna untuk melihat **fitur apa saja yang ada di 
 
 ## 9. Langkah kerja
 
-1. **Setup proyek (bersama).** `backend-java/` berisi `lib/` (2 JAR) dan `Main.java` yang terhubung ke database lewat `.env`
-   lalu menampilkan menu utama.
-2. **Core.** `Env`, `Database`, `AppException`, `ConsoleIO` (baca angka/teks/ya-tidak), `Menu` (interface), `MainMenu`.
-3. **Sepakati interface antar modul (bersama).** `User` (abstract), `ProductRepository`, `OrderRepository` (bagian baca), `PaymentMethod`.
-   Setelah itu tiap orang bisa kerja bersamaan memakai stub.
-4. **Kerjakan modul per fitur.** Buat satu fitur, jalankan dan coba di terminal, commit, lanjut fitur berikutnya.
-5. **Gabung.** Semua modul masuk `main`, aplikasi jalan penuh. Hapus folder `backend/` dan `public/` lama.
-6. **Uji ulang semua fitur**: login 3 peran, CRUD produk, checkout + bayar + status + batal, unggah bukti, laporan.
-   Tes rebutan stok: dua thread memanggil `checkout` bersamaan (skrip Java kecil di `tests/`), stok tidak boleh minus.
-7. **Dokumentasi**: class diagram kelompok dan dokumen individu.
-8. **Latihan demo OCP**: siapkan class baru (`QrisPayment`, `TsvReportExporter`, `FakeMailSender`) untuk ditambahkan saat demo.
+Urutan lengkap langkah demi langkah (siapa, apa, kapan boleh lanjut) ada di **`TIMELINE.md`**. Ringkasnya:
+
+1. **Fase 0 (bersama):** lengkapi Core, siapkan database di laptop masing-masing, tulis interface penghubung (`User` + `Session`, `Product` + `ProductRepository`).
+2. **Fase 1 (paralel):** tiap orang mengerjakan modulnya per fitur, pakai stub kalau modul teman belum jadi.
+3. **Fase 2 (bersama):** gabung ke `main`, ganti stub dengan JDBC, uji alur demo, hapus `backend/` dan `public/`, class diagram, latihan demo OCP (`QrisPayment`, `HtmlPrintExporter`, `FakeMailSender`).
 
 ---
 

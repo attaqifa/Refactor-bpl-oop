@@ -2,19 +2,20 @@
 
 | Nama | Modul | Branch | Tingkat kesulitan |
 |---|---|---|---|
-| **Bebe** | Pengguna & Autentikasi | `refactor/auth` | ⭐⭐⭐⭐ |
+| **Bebe** | Pengguna & Autentikasi | `refactor/auth` | ⭐⭐⭐ |
 | **Fadhil** | Transaksi | `refactor/order` | ⭐⭐⭐⭐⭐ |
 | **Arthur** | Data Master (Katalog) | `refactor/catalog` | ⭐⭐⭐ |
 | **Hapidz** | Laporan & Keuangan | `refactor/report` | ⭐⭐ |
 
-> Detail teknis lengkap ada di `ARAHAN-REFACTOR-OOP.md`. File ini versi ringkasnya: **siapa mengerjakan apa, dan urutannya.**
+> Detail teknis lengkap ada di `ARAHAN-REFACTOR-OOP.md`. Urutan kerja langkah demi langkah ada di `TIMELINE.md`.
+> File ini versi ringkasnya: **siapa mengerjakan apa.**
 
 ---
 
 ## Gambaran Besarnya Dulu
 
 Tugas kita: **membuat ulang SORTIK sebagai program Java berbasis terminal (menu teks), dipecah menjadi class.** Hasil akhirnya 100% Java.
-Database dan fitur tetap sama. Folder `backend/` dan `public/` yang lama hanya dibaca sebagai contekan fitur, lalu dihapus di akhir.
+Database tetap sama. **Fitur hanya yang penting saja** (lihat "Fitur yang Dibuang" di bawah). Folder `backend/` dan `public/` yang lama hanya dibaca sebagai contekan fitur, lalu dihapus di akhir.
 
 Alur satu aksi: **Pengguna → Menu → Service → Repository → Database.**
 
@@ -34,32 +35,45 @@ Pembagian jenis class:
 - ❌ Tidak boleh ada field `public`. Semua `private`/`protected`, diakses lewat getter/method.
 - ❌ SQL hanya boleh ada di Repository. Menu tidak boleh menulis SQL atau menghitung aturan bisnis.
 - ❌ Tidak boleh ada `if (jenis.equals(...))` atau `switch` untuk membedakan jenis. Gantinya pakai class turunan (polimorfisme).
-- ✅ Fitur dan database **tidak berubah**. Semua fitur lama harus tetap bisa dipakai lewat menu terminal.
+- ✅ **Tabel database tidak berubah.** Kolom milik fitur yang dibuang (misalnya `rak_kode`, `logo`) dibiarkan saja, tidak dihapus.
 
 ---
 
-## Urutan Kerja Tim
+## Alur Demo Utama (wajib jalan di akhir)
 
 ```
-Minggu 1  : Tahap 0 (bersama)  → proyek Java disiapkan, Core dibuat, interface disepakati
-Minggu 1-2: Bebe duluan bikin class User (semua modul butuh ini)
-Minggu 2-3: Arthur, Hapidz, Fadhil kerja paralel (pakai stub kalau modul teman belum jadi)
-Minggu 4  : Gabung semua, tes, class diagram, latihan demo
+login → lihat produk → keranjang → checkout → bayar → ubah status → laporan keuangan
 ```
 
-### Tahap 0: Dikerjakan Bersama (WAJIB sebelum mulai)
-1. ✅ ~~Masukkan kode SORTIK asli ke repo~~ (sudah ada; `backend/` dan `public/` = contekan fitur, dihapus di akhir).
-2. **Siapkan proyek Java** di `backend-java/`: folder `lib/` (JAR `postgresql` dan `bcprov`) dan `Main.java` yang terhubung ke database lewat `.env` lalu menampilkan menu utama. Tambahkan `out/`, `build/`, `dist/`, `nbproject/private/` ke `.gitignore`.
-3. **Buat package `core`** (class bersama, tidak dihitung nilai individu):
-   - `Database`: membuka koneksi, seperti `DBHelper.getConnection()` di Pertemuan 13
-   - `Env`: membaca `.env`
-   - `AppException`: galat aturan bisnis (field `private` + getter), pesannya langsung ditampilkan ke pengguna
-   - `ConsoleIO`: pembantu `Scanner` (baca teks, angka, ya/tidak, ulangi kalau salah ketik)
-   - `Menu` (interface): `jalankan()`; `MainMenu` memilih modul sesuai peran pengguna
-4. **Sepakati interface penghubung antar modul**, supaya bisa saling pakai stub:
-   - `User` (abstract): dibuat Bebe, dipakai semua (pengguna yang sedang login disimpan di `Session`)
-   - `ProductRepository` (interface): dibuat Arthur, dipakai Fadhil
-   - `OrderRepository` (interface, bagian baca saja): dibuat Fadhil, dipakai Hapidz
+Fitur yang tidak ada di alur ini dan tidak dibutuhkan untuk syarat OOP **dibuang** supaya proyek selesai tepat waktu.
+
+## ✂ Fitur yang Dibuang
+
+| Fitur lama | Alasan dibuang |
+|---|---|
+| Denah rak (lantai, rak, area) | Paling rumit (kunci tabel, cek rak berisi barang), tidak dipakai modul lain |
+| Logo toko, gambar QRIS, kelola rekening | Hanya tampilan web, di terminal tidak berguna |
+| Katalog publik tanpa login | Cukup lihat produk setelah login |
+| Edit profil pengguna | Tidak ada di alur demo |
+| Kirim email sungguhan (Resend) | Butuh API key + HTTP; diganti cetak ke terminal / tulis berkas |
+| Pembayaran QRIS sungguhan | Kolom `bayar` hanya menerima 2 nilai; `QrisPayment` cukup untuk demo OCP lewat stub |
+| Edit pengeluaran | Cukup tambah dan hapus |
+| Grafik 6 bulan | Diganti tabel teks per bulan |
+| Banyak foto per produk | Cukup 1 foto (foto utama) |
+
+---
+
+## Interface Penghubung (disepakati di Fase 0)
+
+Ditulis **duluan oleh pemiliknya** (isi method saja), supaya teman bisa langsung memakai stub.
+
+| Yang dibuat | Pemilik | Dipakai |
+|---|---|---|
+| `User` (abstract) + `Session` | Bebe | semua modul |
+| `Product` (entity) + `ProductRepository` (interface) | Arthur | Fadhil |
+
+`FileService` milik Arthur juga dipakai Fadhil (bukti transfer), tapi tidak perlu di Fase 0: Fadhil mengerjakan unggah bukti **paling akhir**, saat `FileService` sudah jadi.
+Hapidz **tidak menunggu siapa pun**: laporan membaca tabel `pesanan` langsung lewat `JdbcFinanceRepository` miliknya sendiri, dan data contohnya sudah ada di `seed.sql`.
 
 > 💡 **Stub** = class pura-pura yang mengimplementasikan interface, isinya data palsu (misalnya `StubProductRepository implements ProductRepository`, simpan di package `stub` modulmu, isinya `ArrayList`/`LinkedHashMap` seperti `InMemoryAccountRepository` di Pertemuan 11).
 > Gunanya: kamu bisa tes modulmu walaupun modul teman belum selesai. Panduan dosen juga bilang nilai individu **tidak dipotong** kalau modulmu jalan dengan stub.
@@ -68,16 +82,18 @@ Minggu 4  : Gabung semua, tes, class diagram, latihan demo
 
 ## 👤 Bebe: Pengguna & Autentikasi
 
-**Fitur yang dibuat:** login, daftar, keluar, `Session` (pengguna yang sedang login), batas salah login, lupa sandi + kirim email, kelola pengguna (admin), profil.
-*Contekan:* `backend/src/auth.php`, `backend/src/password-reset.php`, bagian pengguna & profil di `backend/src/api/kelola.php`.
+**Fitur yang dibuat:** login, daftar, keluar, `Session`, batas salah login 5x, lupa sandi (token dicetak, tanpa email sungguhan), kelola pengguna oleh admin (lihat, ubah peran, hapus).
+*Contekan:* `backend/src/auth.php`, `backend/src/password-reset.php`, bagian pengguna di `backend/src/api/kelola.php`.
 
 **Class yang dibuat:**
 - `User` (abstract), turunannya `Pembeli`, `Staff`, `Admin` ⭐ *hierarki*
+- `UserFactory`: membuat objek yang tepat dari kolom `role`
+- `Session`: pengguna yang sedang login
 - `UserRepository` (interface) + `JdbcUserRepository`: semua SQL tabel `pengguna` dan `login_gagal`
 - `AuthService`: login, daftar, batas percobaan
 - `PasswordResetService`: lupa sandi
-- `MailSender` (interface), implementasinya `ResendMailSender` dan `LogMailSender` ⭐ *interface*
-- `AuthMenu` (login/daftar/lupa sandi), `UserMenu` (kelola pengguna & profil)
+- `MailSender` (interface), implementasinya `LogMailSender` (cetak ke terminal) dan `FileMailSender` (tulis ke berkas `email/`) ⭐ *interface*
+- `AuthMenu` (login/daftar/lupa sandi), `UserMenu` (kelola pengguna)
 
 **Ide utamanya:**
 Jangan menulis `if (role.equals("pembeli"))` di mana-mana. Setiap peran jadi class turunan `User` yang menjawab sendiri:
@@ -89,18 +105,17 @@ user.bolehKelolaPengguna();      // hanya Admin: true
 **Demo OCP:** tambah class `FakeMailSender` baru tanpa mengubah `PasswordResetService`.
 
 **⚠ Hati-hati:**
-- Kerjakan **paling awal**, karena semua modul butuh `User` dan pengecekan login.
-- Banyak bagian sensitif keamanan (hash password, batas percobaan). Aturannya jangan diubah.
-- Tidak ada cookie. Pengguna yang login disimpan di objek `Session` selama program berjalan.
+- `User` dan `Session` dipakai semua modul, jadi **tulis kerangkanya paling awal** (Fase 0).
 - Sandi di database berbentuk hash Argon2id. Pakai Argon2 dari Bouncy Castle (`bcprov-jdk18on.jar`) supaya akun yang sudah ada tetap bisa login.
+- Tidak ada cookie. Pengguna yang login disimpan di objek `Session` selama program berjalan.
 
-**Tes (jalankan di terminal):** login 3 peran, daftar akun baru, salah password 5x (harus terkunci), lupa sandi, admin edit/hapus pengguna, edit profil.
+**Tes (jalankan di terminal):** login 3 peran, daftar akun baru, salah password 5x (harus terkunci), lupa sandi (token tercetak, sandi bisa diganti), admin ubah peran/hapus pengguna.
 
 ---
 
 ## 👤 Fadhil: Transaksi
 
-**Fitur yang dibuat:** keranjang, checkout, bayar, ubah status, batal, unggah bukti transfer, batal otomatis (`batalKedaluwarsa()` dipanggil saat aplikasi mulai dan setiap menu pesanan dibuka).
+**Fitur yang dibuat:** keranjang, checkout, konfirmasi bayar, ubah status, batal, unggah bukti transfer, batal otomatis (`batalKedaluwarsa()` dipanggil saat aplikasi mulai dan setiap menu pesanan dibuka).
 *Contekan:* `backend/src/api/pesanan.php`, `backend/src/api/keranjang.php`, `backend/cron/batal_kedaluwarsa.php`.
 
 **Class yang dibuat:**
@@ -111,15 +126,14 @@ user.bolehKelolaPengguna();      // hanya Admin: true
 - `PaymentMethod` (interface), implementasinya `TransferPayment` dan `KasirPayment` ⭐ *interface*
 - `DeliveryMethod` (abstract), turunannya `AmbilDiToko` dan `AntarKeAlamat` ⭐ *hierarki*
 - `OrderMenu`, `CartMenu`
-- Unggah bukti transfer: pengguna mengetik lokasi berkas, program membaca dengan `Files.readAllBytes` lalu menyimpannya ke kolom BYTEA
+- Unggah bukti transfer: pengguna mengetik lokasi berkas, lalu disimpan lewat `FileService` milik Arthur
 
 **Ide utamanya:**
 - Boleh unggah bukti atau tidak? Tanya objeknya: `payment.butuhBuktiTransfer()` (Transfer: `true`, Kasir: `false`)
 - Berapa ongkirnya? `delivery.hitungOngkir(ongkirToko)` (Ambil di toko: 0, Antar: ongkir toko)
 - `OrderService` menerima `PaymentMethod` dan repository lewat **constructor** (ini syarat DIP)
 
-**Demo OCP:** tambah `QrisPayment` tanpa mengubah `OrderService`.
-⚠ Kolom database `bayar` hanya menerima 2 nilai, jadi **tanya dosen dulu** apakah boleh menambah migrasi. Kalau tidak boleh, demo cukup lewat stub.
+**Demo OCP:** tambah `QrisPayment` dan daftarkan di `Main.java` tanpa mengubah `OrderService`. Karena kolom `bayar` hanya menerima 2 nilai, demonya memakai `StubOrderRepository` (tidak disimpan ke database).
 
 **⚠ Hati-hati (modul paling sulit):**
 - **Jangan ubah urutan penguncian data** (`FOR UPDATE`): pengguna → keranjang → produk urut id. Ini yang mencegah stok minus kalau 2 orang checkout bersamaan.
@@ -127,69 +141,68 @@ user.bolehKelolaPengguna();      // hanya Admin: true
 - Butuh data produk dari Arthur. Pakai **stub `ProductRepository`** dulu.
 - Aturan yang harus tetap sama: status hanya maju 1 tahap, harus lunas dulu, maksimal 3 pesanan belum bayar, batal otomatis setelah 2 hari.
 
-**Tes:** tambah keranjang, checkout ambil & antar, unggah bukti, staff konfirmasi bayar, ubah status sampai Selesai, batal oleh pembeli/toko, tes rebutan stok: skrip Java kecil (`tests/`) yang memanggil `checkout` dari 2 thread bersamaan, stok tidak boleh minus.
+**Tes:** tambah keranjang, checkout ambil & antar, unggah bukti, staff konfirmasi bayar, ubah status sampai Selesai, batal oleh pembeli/toko.
+*Opsional kalau sempat:* tes rebutan stok (2 thread memanggil `checkout` bersamaan, stok tidak boleh minus).
 
 ---
 
 ## 👤 Arthur: Data Master (Katalog)
 
-**Fitur yang dibuat:** produk, kategori, foto, denah rak, pengaturan toko, katalog publik, unggah gambar (lewat lokasi berkas) & simpan gambar ke folder `unduhan/`.
-*Contekan:* bagian produk/kategori/foto/toko/rak di `backend/src/api/kelola.php`, serta `katalog.php`, `berkas.php`, `toko.php`.
+**Fitur yang dibuat:** produk, kategori, 1 foto per produk (unggahan atau tautan), simpan berkas ke database & ambil ke folder `unduhan/`, pengaturan toko (ongkir + tampilkan rekening).
+*Contekan:* bagian produk/kategori/foto/toko di `backend/src/api/kelola.php`, serta `katalog.php`, `berkas.php`, `toko.php`.
 
 **Class yang dibuat:**
-- `Product`, `Category`, `Floor`, `Shelf`, `Area`: entity
-- `ProductRepository`, `CategoryRepository`, `ShelfRepository`, `StoreRepository` (interface) + implementasi `Jdbc...`-nya
+- `Product`, `Category`, `Store`: entity
+- `ProductRepository`, `CategoryRepository`, `StoreRepository` (interface) + implementasi `Jdbc...`-nya
 - `ProductService`, `FileService`
 - `StoredFile` (abstract), turunannya `FotoProduk` dan `BuktiTransfer` ⭐ *hierarki*
 - `PhotoSource` (interface), implementasinya `UploadedPhoto` dan `ExternalPhoto` ⭐ *interface*
-- `ProductMenu`, `CategoryMenu`, `ShelfMenu`, `StoreMenu`
+- `ProductMenu`, `CategoryMenu`, `StoreMenu`
 
 **Ide utamanya:**
 - Siapa boleh melihat berkas? `file.bolehDilihat(user)`. Foto: semua boleh. Bukti transfer: hanya pemilik/staff/admin.
 - Foto unggahan atau tautan luar? `photo.url()` dan `photo.bolehDihapus()` menjawab sendiri, tanpa cek teks alamat.
 - Harga jual dihitung di `product.hargaJual()`.
-- Berkas disimpan di kolom BYTEA, di JDBC pakai `setBytes()` / `getBytes()`.
+- Berkas disimpan di tabel `berkas` (kolom BYTEA), di JDBC pakai `setBytes()` / `getBytes()`.
 
 **Demo OCP:** tambah jenis sumber foto atau jenis berkas baru tanpa mengubah `FileService`.
 
 **⚠ Hati-hati:**
-- **Pekerjaannya paling banyak**, walau tidak serumit transaksi. Mulai dari produk & kategori dulu, rak belakangan.
-- Simpan denah rak cukup rumit karena mengunci tabel dan menolak hapus rak yang masih berisi barang.
+- Fadhil butuh `Product` + `ProductRepository` darimu, jadi **buat interface-nya duluan** (Fase 0).
 - Logika `stokLama` di edit produk jangan sampai hilang (yang diterapkan hanya selisih stoknya).
-- Fadhil butuh interface `ProductRepository` darimu, jadi **buat interface-nya duluan**.
+- Kolom `rak_kode` di produk cukup ditampilkan apa adanya, tidak perlu diedit.
 
-**Tes:** tambah/edit/hapus produk dengan foto, tambah/hapus kategori, edit denah rak, pindah rak produk, pengaturan toko (logo, QRIS, rekening).
+**Tes:** tambah/edit/hapus produk dengan foto unggahan & tautan, tambah/hapus kategori, unduh foto ke `unduhan/`, ubah ongkir toko.
 
 ---
 
 ## 👤 Hapidz: Laporan & Keuangan
 
-**Fitur yang dibuat:** CRUD pengeluaran, dan **hitungan laporan pindah dari JS tampilan ke Java** (pendapatan, piutang, laba, grafik 6 bulan, ekspor CSV), dicetak sebagai tabel teks di terminal.
+**Fitur yang dibuat:** tambah/lihat/hapus pengeluaran, dan **hitungan laporan pindah dari JS tampilan ke Java** (pendapatan, piutang, pengeluaran, laba, tabel per bulan, ekspor), dicetak sebagai tabel teks di terminal.
 *Contekan:* `backend/src/api/keuangan.php`, `public/assets/js/toko/keuangan.js`.
 
 **Class yang dibuat:**
 - `Expense`: entity pengeluaran
 - `FinanceReport`: hasil ringkasan (pendapatan, piutang, pengeluaran, laba)
-- `ExpenseRepository`, `FinanceRepository` (interface) + implementasi `Jdbc...`-nya (SQL baca pesanan lunas/belum lunas)
+- `ExpenseRepository`, `FinanceRepository` (interface) + implementasi `Jdbc...`-nya (SQL baca tabel `pesanan` dan `pengeluaran`)
 - `FinanceReportService`: tempat hitung-hitungannya
 - `ReportExporter` (interface), implementasinya `TeksReportExporter` (tampil di terminal) dan `CsvReportExporter` (simpan ke berkas) ⭐ *interface*
 - `TabularExporter` (abstract), turunannya `CsvReportExporter` dan `TsvReportExporter` ⭐ *hierarki*
 - `ReportMenu`, `ExpenseMenu`
 
 **Ide utamanya:**
-- Menu laporan menawarkan format: tampil di layar atau simpan CSV.
+- Menu laporan menawarkan format: tampil di layar, simpan CSV, atau simpan TSV.
 - Format dipilih dari `Map<String, ReportExporter>`, **tanpa `switch (format)`**.
 - Hitungan yang dulu ada di `keuangan.js` pindah ke `FinanceReportService`.
 
-**Demo OCP:** tambah `TsvReportExporter` (atau format lain) tanpa mengubah `ReportMenu`.
+**Demo OCP:** tambah `HtmlPrintExporter` (atau format lain) tanpa mengubah `ReportMenu`.
 
 **⚠ Hati-hati:**
 - Fitur pengeluaran saja terlalu kecil, jadi **harus memindahkan hitungan dari JS** supaya syarat 3 class, hierarki, dan interface terpenuhi.
-- Angka hasil Java harus **sama persis** dengan tampilan lama. Cocokkan sebelum dan sesudah.
-- Butuh data pesanan dari Fadhil. Pakai **stub** dulu.
-- Modul paling ringan, jadi kalau sudah selesai **bantu membuat Core dan class diagram kelompok**.
+- Angka hasil Java harus **sama** dengan aplikasi lama. Catat angkanya dulu sebagai kunci jawaban.
+- Modul paling ringan, jadi kalau sudah selesai **bantu membuat class diagram kelompok**.
 
-**Tes:** tambah/hapus pengeluaran, angka di kartu ringkasan sama dengan sebelum refactor, grafik 6 bulan, simpan CSV.
+**Tes:** tambah/hapus pengeluaran, angka ringkasan sama dengan sebelum refactor, tabel per bulan, simpan CSV dan TSV.
 
 ---
 
@@ -208,5 +221,5 @@ user.bolehKelolaPengguna();      // hanya Admin: true
 
 ## 📦 Tugas Bersama di Akhir
 - Class diagram kelompok (PNG/PDF)
-- Aplikasi bisa jalan utuh untuk demo
+- Aplikasi bisa jalan utuh untuk demo (alur demo utama)
 - Commit dan PR merata dari 4 orang (lihat aturan GitHub)

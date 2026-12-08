@@ -28,12 +28,12 @@ Folder tambahan untuk hierarki/interface (bahan nilai OOP):
 
 | Folder | Isinya |
 |---|---|
-| `auth/mail/` | `MailSender`, `ResendMailSender`, `LogMailSender` |
+| `auth/mail/` | `MailSender`, `LogMailSender`, `FileMailSender` |
 | `catalog/file/` | `StoredFile`, `FotoProduk`, `BuktiTransfer` |
 | `catalog/photo/` | `PhotoSource`, `UploadedPhoto`, `ExternalPhoto` |
 | `order/payment/` | `PaymentMethod`, `TransferPayment`, `KasirPayment` |
 | `order/delivery/` | `DeliveryMethod`, `AmbilDiToko`, `AntarKeAlamat` |
-| `report/export/` | `ReportExporter`, `TeksReportExporter`, `CsvReportExporter`, ... |
+| `report/export/` | `ReportExporter`, `TeksReportExporter`, `CsvReportExporter`, `TsvReportExporter` |
 
 Baris pertama file Java harus sesuai foldernya, misalnya file di `order/service/`:
 
