@@ -1,5 +1,14 @@
 package id.ac.polinema.sortik;
 
+import id.ac.polinema.sortik.auth.entity.Session;
+import id.ac.polinema.sortik.auth.mail.LogMailSender;
+import id.ac.polinema.sortik.auth.menu.AuthMenu;
+import id.ac.polinema.sortik.auth.repository.JdbcUserRepository;
+import id.ac.polinema.sortik.auth.repository.UserRepository;
+import id.ac.polinema.sortik.auth.service.Argon2PasswordHasher;
+import id.ac.polinema.sortik.auth.service.AuthService;
+import id.ac.polinema.sortik.auth.service.PasswordHasher;
+import id.ac.polinema.sortik.auth.service.PasswordResetService;
 import id.ac.polinema.sortik.core.ConsoleIO;
 import id.ac.polinema.sortik.core.Database;
 import id.ac.polinema.sortik.core.Env;
@@ -15,11 +24,46 @@ public class Main {
 
         ConsoleIO io = new ConsoleIO();
 
-        List<Menu> menus = new ArrayList<>();
+        Session session = new Session();
+
+        UserRepository userRepository = new JdbcUserRepository();
+        PasswordHasher passwordHasher = new Argon2PasswordHasher();
+
+        AuthService authService = new AuthService(userRepository, passwordHasher);
+        PasswordResetService resetService = new PasswordResetService(userRepository, new LogMailSender(), passwordHasher);
+        AuthMenu authMenu = new AuthMenu(io, authService, resetService, session);
+
+        // login/daftar
+        authMenu.run();
+
+        // klo udh, masuk ke menu utama
+        if (session.isLoggedIn()) {
+            List<Menu> menus = new ArrayList<>();
+
+            String role = session.getUser()
+                    .getRole()
+                    .toLowerCase();
+
+            switch (role) {
+                case "pembeli":
+                    // menu
+                    break;
+                case "staff":
+                    // menu
+                    break;
+                case "admin":
+                    // menu
+                    break;
+                default:
+                    System.out.println("Role pengguna tidak dikenali.");
+                    return;
+            }
         // Setiap anggota menambahkan menunya di sini:
         //menus.add(new CatalogMenu(io));
 
-        new MainMenu(io, menus).run();
+            new MainMenu(io, menus).run();
+        }
+
         System.out.println("Sampai jumpa");
     }    
 }
