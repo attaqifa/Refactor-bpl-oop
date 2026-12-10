@@ -28,7 +28,7 @@ public final class AuthStyle {
     private AuthStyle() {}
 
     // mengatur ukuran dan posisi jendela
-    public static void configureFrame(JFrame frame, String title) {
+    public static void aturJendela(JFrame frame, String title) {
         frame.setTitle(title);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setSize(850, 720);
@@ -37,35 +37,35 @@ public final class AuthStyle {
     }
 
     // membuat latar halaman dan menaruh form tepat di tengah
-    public static JPanel createPage(JPanel form) {
-        JPanel page = new JPanel(new GridBagLayout());
-        page.setBackground(BACKGROUND);
-        page.setBorder(new EmptyBorder(24, 24, 24, 24));
-        page.add(form);
-        return page;
+    public static JPanel buatHalaman(JPanel formulir) {
+        JPanel halaman = new JPanel(new GridBagLayout());
+        halaman.setBackground(BACKGROUND);
+        halaman.setBorder(new EmptyBorder(24, 24, 24, 24));
+        halaman.add(formulir);
+        return halaman;
     }
 
     // membuat kartu putih untuk menampung isi form
-    public static JPanel createFormPanel() {
-        JPanel form = new JPanel();
-        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
-        form.setBackground(WHITE);
-        form.setBorder(BorderFactory.createCompoundBorder(new LineBorder(BORDER, 1), new EmptyBorder(28, 32, 28, 32)));
-        form.setPreferredSize(new Dimension(500, 560));
-        form.setMaximumSize(new Dimension(520, 700));
-        return form;
+    public static JPanel buatForm() {
+        JPanel formulir = new JPanel();
+        formulir.setLayout(new BoxLayout(formulir, BoxLayout.Y_AXIS));
+        formulir.setBackground(WHITE);
+        formulir.setBorder(BorderFactory.createCompoundBorder(new LineBorder(BORDER, 1), new EmptyBorder(28, 32, 28, 32)));
+        formulir.setPreferredSize(new Dimension(500, 560));
+        formulir.setMaximumSize(new Dimension(520, 700));
+        return formulir;
     }
 
-    public static JLabel createTitle(String text) {
-        JLabel label = new JLabel(text);
+    public static JLabel buatJudul(String teks) {
+        JLabel label = new JLabel(teks);
         label.setFont(new Font("SansSerif", Font.BOLD, 30));
         label.setForeground(TEXT);
         label.setAlignmentX(JComponent.LEFT_ALIGNMENT);
         return label;
     }
 
-    public static JLabel createSubtitle(String text) {
-        JLabel label = new JLabel(text);
+    public static JLabel buatSubjudul(String teks) {
+        JLabel label = new JLabel(teks);
         label.setFont(new Font("SansSerif", Font.PLAIN, 15));
         label.setForeground(MUTED);
         label.setAlignmentX(JComponent.LEFT_ALIGNMENT);
@@ -73,8 +73,8 @@ public final class AuthStyle {
     }
 
     // membuat label kecil di atas kolom input
-    private static JLabel createFieldLabel(String text) {
-        JLabel label = new JLabel(text);
+    private static JLabel buatLabel(String teks) {
+        JLabel label = new JLabel(teks);
         label.setFont(new Font("SansSerif", Font.BOLD, 14));
         label.setForeground(TEXT);
         label.setAlignmentX(JComponent.LEFT_ALIGNMENT);
@@ -82,116 +82,116 @@ public final class AuthStyle {
     }
 
     // membuat kolom teks biasa
-    public static JTextField createTextField(String hint) {
-        JTextField field = new JTextField();
-        field.setFont(FIELD_FONT);
-        field.setForeground(TEXT);
-        field.setCaretColor(NAVY);
-        field.setToolTipText(hint);
-        field.setBorder(new EmptyBorder(8, 4, 8, 4));
-        field.setBackground(WHITE);
-        return field;
+    public static JTextField buatKolom(String hint) {
+        JTextField kolom = new JTextField();
+        kolom.setFont(FIELD_FONT);
+        kolom.setForeground(TEXT);
+        kolom.setCaretColor(NAVY);
+        kolom.setToolTipText(hint);
+        kolom.setBorder(new EmptyBorder(8, 4, 8, 4));
+        kolom.setBackground(WHITE);
+        return kolom;
     }
 
     // membuat kolom kata sandi
-    public static JPasswordField createPasswordField(String hint) {
-        JPasswordField field = new JPasswordField();
-        field.setFont(FIELD_FONT);
-        field.setForeground(TEXT);
-        field.setCaretColor(NAVY);
-        field.setToolTipText(hint);
-        field.setBorder(new EmptyBorder(8, 4, 8, 4));
-        field.setBackground(WHITE);
-        return field;
+    public static JPasswordField buatKolomSandi(String hint) {
+        JPasswordField kolom = new JPasswordField();
+        kolom.setFont(FIELD_FONT);
+        kolom.setForeground(TEXT);
+        kolom.setCaretColor(NAVY);
+        kolom.setToolTipText(hint);
+        kolom.setBorder(new EmptyBorder(8, 4, 8, 4));
+        kolom.setBackground(WHITE);
+        return kolom;
     }
 
     // membungkus kolom input dengan garis tipis dan tombol tambahan kalau ada
-    public static JPanel createFieldShell(JComponent field, JButton trailingButton) {
-        JPanel shell = new JPanel(new BorderLayout(8, 0));
-        shell.setBackground(WHITE);
-        shell.setBorder(BorderFactory.createCompoundBorder(new LineBorder(BORDER, 1), new EmptyBorder(3, 12, 3, 8)));
-        shell.setPreferredSize(new Dimension(430, 48));
-        shell.setMaximumSize(new Dimension(430, 48));
-        shell.setAlignmentX(JComponent.LEFT_ALIGNMENT);
-        shell.add(field, BorderLayout.CENTER);
+    public static JPanel bungkus(JComponent kolom, JButton tombolSamping) {
+        JPanel pembungkusKolom = new JPanel(new BorderLayout(8, 0));
+        pembungkusKolom.setBackground(WHITE);
+        pembungkusKolom.setBorder(BorderFactory.createCompoundBorder(new LineBorder(BORDER, 1), new EmptyBorder(3, 12, 3, 8)));
+        pembungkusKolom.setPreferredSize(new Dimension(430, 48));
+        pembungkusKolom.setMaximumSize(new Dimension(430, 48));
+        pembungkusKolom.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+        pembungkusKolom.add(kolom, BorderLayout.CENTER);
 
-        if (trailingButton != null) {
-            trailingButton.setForeground(NAVY);
-            trailingButton.setBackground(WHITE);
-            trailingButton.setBorder(new EmptyBorder(4, 8, 4, 8));
-            trailingButton.setContentAreaFilled(false);
-            trailingButton.setFocusPainted(false);
-            trailingButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            shell.add(trailingButton, BorderLayout.EAST);
+        if (tombolSamping != null) {
+            tombolSamping.setForeground(NAVY);
+            tombolSamping.setBackground(WHITE);
+            tombolSamping.setBorder(new EmptyBorder(4, 8, 4, 8));
+            tombolSamping.setContentAreaFilled(false);
+            tombolSamping.setFocusPainted(false);
+            tombolSamping.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            pembungkusKolom.add(tombolSamping, BorderLayout.EAST);
         }
-        return shell;
+        return pembungkusKolom;
     }
 
     // membuat tombol utama untuk masuk, daftar, dan reset kata sandi
-    public static JButton createPrimaryButton(String text) {
-        JButton button = new JButton(text);
+    public static JButton buatTombol(String teks) {
+        JButton tombol = new JButton(teks);
 
         // biar tampilan tombol tidak mengikuti efek bawaan windows
-        button.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+        tombol.setUI(new javax.swing.plaf.basic.BasicButtonUI());
 
-        button.setFont(new Font("SansSerif", Font.BOLD, 15));
-        button.setForeground(WHITE);
-        button.setBackground(NAVY);
+        tombol.setFont(new Font("SansSerif", Font.BOLD, 15));
+        tombol.setForeground(WHITE);
+        tombol.setBackground(NAVY);
 
         // biar warna tombol tetap navy
-        button.setOpaque(true);
-        button.setContentAreaFilled(true);
-        button.setBorderPainted(false);
-        button.setFocusPainted(false);
-        button.setRolloverEnabled(false);
+        tombol.setOpaque(true);
+        tombol.setContentAreaFilled(true);
+        tombol.setBorderPainted(false);
+        tombol.setFocusPainted(false);
+        tombol.setRolloverEnabled(false);
 
         // biar tombol tetap memenuhi lebar form
-        button.setPreferredSize(new Dimension(430, 48));
-        button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
-        button.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+        tombol.setPreferredSize(new Dimension(430, 48));
+        tombol.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
+        tombol.setAlignmentX(JComponent.LEFT_ALIGNMENT);
 
-        return button;
+        return tombol;
     }
 
     // membuat tombol teks untuk pindah halaman
-    public static JButton createLinkButton(String text) {
-        JButton button = new JButton(text);
-        button.setFont(new Font("SansSerif", Font.BOLD, 14));
-        button.setForeground(NAVY);
-        button.setBorder(new EmptyBorder(6, 8, 6, 8));
-        button.setContentAreaFilled(false);
-        button.setFocusPainted(false);
-        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        return button;
+    public static JButton buatLink(String teks) {
+        JButton tombol = new JButton(teks);
+        tombol.setFont(new Font("SansSerif", Font.BOLD, 14));
+        tombol.setForeground(NAVY);
+        tombol.setBorder(new EmptyBorder(6, 8, 6, 8));
+        tombol.setContentAreaFilled(false);
+        tombol.setFocusPainted(false);
+        tombol.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        return tombol;
     }
 
     // membuat tombol untuk melihat atau menyembunyikan kata sandi
-    public static JButton createEyeButton(JPasswordField field) {
-        JButton eye = new JButton("◉");
-        char hiddenCharacter = field.getEchoChar();
-        eye.setToolTipText("Lihat atau sembunyikan kata sandi");
-        eye.addActionListener(event -> {
-            boolean hidden = field.getEchoChar() != 0;
-            field.setEchoChar(hidden ? (char) 0 : hiddenCharacter);
-            eye.setText(hidden ? "◎" : "◉");
+    public static JButton buatMata(JPasswordField kolom) {
+        JButton tombolMata = new JButton("◉");
+        char karakterSembunyi = kolom.getEchoChar();
+        tombolMata.setToolTipText("Lihat atau sembunyikan kata sandi");
+        tombolMata.addActionListener(aksi -> {
+            boolean kataSandiTersembunyi = kolom.getEchoChar() != 0;
+            kolom.setEchoChar(kataSandiTersembunyi ? (char) 0 : karakterSembunyi);
+            tombolMata.setText(kataSandiTersembunyi ? "◎" : "◉");
         });
-        return eye;
+        return tombolMata;
     }
 
     // menggabungkan label dan kolom input jadi satu bagian form
-    public static JPanel createFieldGroup(String labelText, JComponent field) {
-        JPanel group = new JPanel();
-        group.setLayout(new BoxLayout(group, BoxLayout.Y_AXIS));
-        group.setBackground(WHITE);
-        group.setAlignmentX(JComponent.LEFT_ALIGNMENT);
-        group.add(createFieldLabel(labelText));
-        group.add(Box.createVerticalStrut(7));
-        group.add(field);
-        return group;
+    public static JPanel gabungKolom(String labelText, JComponent kolom) {
+        JPanel kelompok = new JPanel();
+        kelompok.setLayout(new BoxLayout(kelompok, BoxLayout.Y_AXIS));
+        kelompok.setBackground(WHITE);
+        kelompok.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+        kelompok.add(buatLabel(labelText));
+        kelompok.add(Box.createVerticalStrut(7));
+        kelompok.add(kolom);
+        return kelompok;
     }
 
     // memberi jarak antar bagian form
-    public static void addVerticalGap(JPanel panel, int height) {
-        panel.add(Box.createVerticalStrut(height));
+    public static void beriJarak(JPanel panel, int tinggi) {
+        panel.add(Box.createVerticalStrut(tinggi));
     }
 }

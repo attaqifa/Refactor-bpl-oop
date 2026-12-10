@@ -21,11 +21,11 @@ public class MainTest {
             // menyiapkan koneksi database sebelum halaman gui dibuka
             Database.init(new Env(".env"));
 
-            UserRepository userRepository = new JdbcUserRepository(); // repository bertugas mengambil dan menyimpan data akun
-            PasswordHasher passwordHasher = new Argon2PasswordHasher(); // hasher dipakai untuk membuat dan memeriksa hash kata sandi
-            Session session = new Session(); // session menyimpan akun yang sedang login
-            AuthService authService = new AuthService(userRepository, passwordHasher); // service ini mengatur proses login dan pendaftaran
-            PasswordResetService resetService = new PasswordResetService(userRepository,  new SwingMailSender(), passwordHasher); // service ini atur proses lupa sandi
+            UserRepository repositoriPengguna = new JdbcUserRepository(); // repositori bertugas mengambil dan menyimpan data akun
+            PasswordHasher pengolahHashSandi = new Argon2PasswordHasher(); // pengolah hash dipakai untuk membuat dan memeriksa kata sandi
+            Session sesi = new Session(); // sesi menyimpan akun yang sedang masuk
+            AuthService layananAuth = new AuthService(repositoriPengguna, pengolahHashSandi); // layanan ini mengatur proses masuk dan pendaftaran
+            PasswordResetService layananReset = new PasswordResetService(repositoriPengguna,  new SwingMailSender(), pengolahHashSandi); // layanan ini mengatur proses lupa kata sandi
 
             // membuka jendela gui di jalur kerja swing
             SwingUtilities.invokeLater(() -> {
@@ -35,10 +35,10 @@ public class MainTest {
                     // tampilan bawaan swing tetap bisa dipakai
                 }
 
-                new LoginFrame(authService, resetService, session).setVisible(true);
+                new LoginFrame(layananAuth, layananReset, sesi).setVisible(true);
             });
-        } catch (RuntimeException exception) {
-            SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(null, exception.getMessage(), "SORTIK tidak dapat dijalankan", JOptionPane.ERROR_MESSAGE));
+        } catch (RuntimeException kesalahan) {
+            SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(null, kesalahan.getMessage(), "SORTIK tidak dapat dijalankan", JOptionPane.ERROR_MESSAGE));
         }
     }
 }

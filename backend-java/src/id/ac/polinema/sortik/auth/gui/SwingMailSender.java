@@ -14,30 +14,30 @@ import javax.swing.JTextField;
 // menampilkan token reset lewat jendela aplikasi
 public class SwingMailSender implements MailSender {
     @Override
-    public void send(String recipient, String subject, String message) {
+    public void kirim(String penerima, String judulPesan, String isiPesan) {
         // mengambil token dari pesan reset
-        int posisi = message.lastIndexOf(": ");
-        String token = message.substring(posisi + 2).trim();
+        int posisi = isiPesan.lastIndexOf(": ");
+        String tokenReset = isiPesan.substring(posisi + 2).trim();
         // menyiapkan kolom token agar bisa dilihat
-        JTextField tokenField = new JTextField(token, 45);
-        tokenField.setEditable(false);
+        JTextField kolomToken = new JTextField(tokenReset, 45);
+        kolomToken.setEditable(false);
         // membuat tombol salin token
-        JButton copyButton = new JButton("Salin Token");
+        JButton tombolSalin = new JButton("Salin Token");
 
-        copyButton.addActionListener(event -> {
+        tombolSalin.addActionListener(aksi -> {
             // menyalin token ke clipboard
-            StringSelection selection = new StringSelection(token);
-            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(selection, null);
-            copyButton.setText("Tersalin!");
+            StringSelection teksSalinan = new StringSelection(tokenReset);
+            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(teksSalinan, null);
+            tombolSalin.setText("Tersalin!");
         });
 
         // mengatur tampilan dialog token
-        JPanel panel = new JPanel(new BorderLayout(8, 10));
-        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        panel.add(new JLabel("Token reset untuk " + recipient), BorderLayout.NORTH);
-        panel.add(tokenField, BorderLayout.CENTER);
-        panel.add(copyButton, BorderLayout.SOUTH);
+        JPanel panelPesan = new JPanel(new BorderLayout(8, 10));
+        panelPesan.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        panelPesan.add(new JLabel("Token reset untuk " + penerima), BorderLayout.NORTH);
+        panelPesan.add(kolomToken, BorderLayout.CENTER);
+        panelPesan.add(tombolSalin, BorderLayout.SOUTH);
 
-        JOptionPane.showMessageDialog(null, panel, subject, JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(null, panelPesan, judulPesan, JOptionPane.INFORMATION_MESSAGE);
     }
 }

@@ -37,14 +37,12 @@ public class Main {
         authMenu.run();
 
         // klo udh, masuk ke menu utama
-        if (session.isLoggedIn()) {
+        if (session.sudahMasuk()) {
             List<Menu> menus = new ArrayList<>();
 
-            String role = session.getUser()
-                    .getRole()
-                    .toLowerCase();
+            String peran = session.getUser().peran().toLowerCase();
 
-            switch (role) {
+            switch (peran) {
                 case "pembeli":
                     // menu
                     break;

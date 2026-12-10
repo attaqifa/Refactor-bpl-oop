@@ -14,133 +14,133 @@ import javax.swing.SwingWorker;
 
 // halaman gui untuk pendaftaran akun pembeli
 public class RegisterFrame extends JFrame {
-    private final AuthService authService;
-    private final PasswordResetService resetService;
-    private final Session session;
+    private final AuthService layananAuth;
+    private final PasswordResetService layananReset;
+    private final Session sesi;
 
-    private final JTextField nameField, emailField;
-    private final JPasswordField passwordField;
-    private final JButton registerButton;
+    private final JTextField kolomNama, kolomEmail;
+    private final JPasswordField kolomKataSandi;
+    private final JButton tombolDaftar;
 
     // menyiapkan halaman daftar akun pembeli
-    public RegisterFrame(AuthService authService, PasswordResetService resetService, Session session) {
-        this.authService = authService;
-        this.resetService = resetService;
-        this.session = session;
+    public RegisterFrame(AuthService layananAuth, PasswordResetService layananReset, Session sesi) {
+        this.layananAuth = layananAuth;
+        this.layananReset = layananReset;
+        this.sesi = sesi;
 
-        AuthStyle.configureFrame(this, "SORTIK - Daftar Akun");
+        AuthStyle.aturJendela(this, "SORTIK - Daftar Akun");
 
-        JPanel form = AuthStyle.createFormPanel();
-        form.setPreferredSize(new java.awt.Dimension(500, 610));
+        JPanel formulir = AuthStyle.buatForm();
+        formulir.setPreferredSize(new java.awt.Dimension(500, 610));
 
-        form.add(AuthStyle.createTitle("Daftar gratis"));
-        AuthStyle.addVerticalGap(form, 10);
-        form.add(AuthStyle.createSubtitle("Cukup nama, email, dan kata sandi."));
-        AuthStyle.addVerticalGap(form, 30);
+        formulir.add(AuthStyle.buatJudul("Daftar gratis"));
+        AuthStyle.beriJarak(formulir, 10);
+        formulir.add(AuthStyle.buatSubjudul("Cukup nama, email, dan kata sandi."));
+        AuthStyle.beriJarak(formulir, 30);
 
-        nameField = AuthStyle.createTextField("Nama kamu");
-        form.add(AuthStyle.createFieldGroup(
-                "Nama", AuthStyle.createFieldShell(nameField, null)
+        kolomNama = AuthStyle.buatKolom("Nama kamu");
+        formulir.add(AuthStyle.gabungKolom(
+                "Nama", AuthStyle.bungkus(kolomNama, null)
         ));
-        AuthStyle.addVerticalGap(form, 20);
+        AuthStyle.beriJarak(formulir, 20);
 
-        emailField = AuthStyle.createTextField("nama@email.com");
-        form.add(AuthStyle.createFieldGroup(
-                "Email", AuthStyle.createFieldShell(emailField, null)
+        kolomEmail = AuthStyle.buatKolom("nama@email.com");
+        formulir.add(AuthStyle.gabungKolom(
+                "Email", AuthStyle.bungkus(kolomEmail, null)
         ));
-        AuthStyle.addVerticalGap(form, 20);
+        AuthStyle.beriJarak(formulir, 20);
 
-        passwordField = AuthStyle.createPasswordField("Minimal 8 karakter");
-        form.add(AuthStyle.createFieldGroup(
+        kolomKataSandi = AuthStyle.buatKolomSandi("Minimal 8 karakter");
+        formulir.add(AuthStyle.gabungKolom(
                 "Kata Sandi",
-                AuthStyle.createFieldShell(
-                        passwordField, AuthStyle.createEyeButton(passwordField)
+                AuthStyle.bungkus(
+                        kolomKataSandi, AuthStyle.buatMata(kolomKataSandi)
                 )
         ));
-        AuthStyle.addVerticalGap(form, 30);
+        AuthStyle.beriJarak(formulir, 30);
 
-        registerButton = AuthStyle.createPrimaryButton("Daftar");
-        registerButton.addActionListener(event -> register());
-        form.add(registerButton);
+        tombolDaftar = AuthStyle.buatTombol("Daftar");
+        tombolDaftar.addActionListener(aksi -> daftar());
+        formulir.add(tombolDaftar);
 
-        AuthStyle.addVerticalGap(form, 24);
-        JPanel loginRow = new JPanel();
-        loginRow.setOpaque(false);
-        loginRow.add(new javax.swing.JLabel("Sudah punya akun?"));
-        JButton loginLink = AuthStyle.createLinkButton("Masuk");
-        loginLink.addActionListener(event -> backToLogin());
-        loginRow.add(loginLink);
-        loginRow.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
-        form.add(loginRow);
+        AuthStyle.beriJarak(formulir, 24);
+        JPanel barisMasuk = new JPanel();
+        barisMasuk.setOpaque(false);
+        barisMasuk.add(new javax.swing.JLabel("Sudah punya akun?"));
+        JButton tautanMasuk = AuthStyle.buatLink("Masuk");
+        tautanMasuk.addActionListener(aksi -> keLogin());
+        barisMasuk.add(tautanMasuk);
+        barisMasuk.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+        formulir.add(barisMasuk);
 
-        setContentPane(AuthStyle.createPage(form));
+        setContentPane(AuthStyle.buatHalaman(formulir));
 
-        getRootPane().setDefaultButton(registerButton);
+        getRootPane().setDefaultButton(tombolDaftar);
     }
 
     // mengambil data form lalu meminta authservice membuat akun
-    private void register() {
-        String name = nameField.getText().trim();
-        String email = emailField.getText().trim();
-        String password = new String(passwordField.getPassword());
+    private void daftar() {
+        String nama = kolomNama.getText().trim();
+        String email = kolomEmail.getText().trim();
+        String kataSandi = new String(kolomKataSandi.getPassword());
 
-        if (name.isBlank() || email.isBlank() || password.isBlank()) {
-            showError("Nama, email, dan kata sandi wajib diisi.");
+        if (nama.isBlank() || email.isBlank() || kataSandi.isBlank()) {
+            pesanGagal("Nama, email, dan kata sandi wajib diisi.");
             return;
         }
 
-        setFormEnabled(false);
+        aturForm(false);
         new SwingWorker<User, Void>() {
             @Override
             protected User doInBackground() {
-                return authService.registerPembeli(name, email, password);
+                return layananAuth.daftar(nama, email, kataSandi);
             }
 
             @Override
             protected void done() {
-                setFormEnabled(true);
+                aturForm(true);
                 try {
-                    User user = get();
-                    session.login(user);
+                    User pengguna = get();
+                    sesi.masuk(pengguna);
                     JOptionPane.showMessageDialog(
                             RegisterFrame.this,
-                            "Pendaftaran berhasil. Selamat datang, " + user.getNama() + "!",
+                            "Pendaftaran berhasil. Selamat datang, " + pengguna.nama() + "!",
                             "Berhasil",
                             JOptionPane.INFORMATION_MESSAGE
                     );
                     dispose();
-                    new RoleHomeFrame(session, authService, resetService).setVisible(true);
-                } catch (Exception exception) {
-                    showError(messageFrom(exception));
+                    new RoleHomeFrame(sesi, layananAuth, layananReset).setVisible(true);
+                } catch (Exception kesalahan) {
+                    pesanGagal(pesanError(kesalahan));
                 }
             }
         }.execute();
     }
 
     // mencegah tombol ditekan berkali-kali saat daftar diproses
-    private void setFormEnabled(boolean enabled) {
-        nameField.setEnabled(enabled);
-        emailField.setEnabled(enabled);
-        passwordField.setEnabled(enabled);
-        registerButton.setEnabled(enabled);
-        registerButton.setText(enabled ? "Daftar" : "Memproses...");
+    private void aturForm(boolean aktif) {
+        kolomNama.setEnabled(aktif);
+        kolomEmail.setEnabled(aktif);
+        kolomKataSandi.setEnabled(aktif);
+        tombolDaftar.setEnabled(aktif);
+        tombolDaftar.setText(aktif ? "Daftar" : "Memproses...");
     }
 
     // kembali ke halaman login
-    private void backToLogin() {
+    private void keLogin() {
         dispose();
-        new LoginFrame(authService, resetService, session).setVisible(true);
+        new LoginFrame(layananAuth, layananReset, sesi).setVisible(true);
     }
 
-    private void showError(String message) {
-        JOptionPane.showMessageDialog(this,  message, "Pendaftaran gagal", JOptionPane.ERROR_MESSAGE);
+    private void pesanGagal(String pesan) {
+        JOptionPane.showMessageDialog(this,  pesan, "Pendaftaran gagal", JOptionPane.ERROR_MESSAGE);
     }
 
-    private String messageFrom(Exception exception) {
-        Throwable cause = exception.getCause();
-        if (cause != null && cause.getMessage() != null) {
-            return cause.getMessage();
+    private String pesanError(Exception kesalahan) {
+        Throwable penyebab = kesalahan.getCause();
+        if (penyebab != null && penyebab.getMessage() != null) {
+            return penyebab.getMessage();
         }
-        return exception.getMessage() == null ? "Terjadi kesalahan saat mendaftar." : exception.getMessage();
+        return kesalahan.getMessage() == null ? "Terjadi kesalahan saat mendaftar." : kesalahan.getMessage();
     }
 }

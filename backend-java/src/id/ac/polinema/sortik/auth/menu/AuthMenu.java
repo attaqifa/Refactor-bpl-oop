@@ -11,16 +11,16 @@ import id.ac.polinema.sortik.core.Menu;
 // menu autentikasi versi terminal yang tetap disimpan di project
 public class AuthMenu implements Menu {
 
-    private final ConsoleIO io;
-    private final AuthService authService;
-    private final PasswordResetService resetService;
-    private final Session session;
+    private final ConsoleIO masukan;
+    private final AuthService layananAuth;
+    private final PasswordResetService layananReset;
+    private final Session sesi;
 
-    public AuthMenu(ConsoleIO io, AuthService authService, PasswordResetService resetService, Session session) {
-        this.io = io;
-        this.authService = authService;
-        this.resetService = resetService;
-        this.session = session;
+    public AuthMenu(ConsoleIO masukan, AuthService layananAuth, PasswordResetService layananReset, Session sesi) {
+        this.masukan = masukan;
+        this.layananAuth = layananAuth;
+        this.layananReset = layananReset;
+        this.sesi = sesi;
     }
 
     @Override
@@ -31,92 +31,92 @@ public class AuthMenu implements Menu {
     @Override
     // menu auth versi terminal, halaman utama aplikasi sekarang memakai gui
     public void run() {
-        boolean running = true;
+        boolean sedangBerjalan = true;
 
-        while (running && !session.isLoggedIn()) {
+        while (sedangBerjalan && !sesi.sudahMasuk()) {
             System.out.println("\n=== AUTH SORTIK ===");
             System.out.println("1. Login");
             System.out.println("2. Daftar akun Pembeli");
             System.out.println("3. Lupa kata sandi");
             System.out.println("0. Keluar");
 
-            int choice = io.readInt("Pilih: ");
+            int pilihan = masukan.readInt("Pilih: ");
 
             try {
-                switch (choice) {
+                switch (pilihan) {
                     case 1:
-                        login();
+                        masuk();
                         break;
                     case 2:
-                        register();
+                        daftar();
                         break;
                     case 3:
-                        forgotPassword();
+                        lupaSandi();
                         break;
                     case 0:
-                        running = false;
+                        sedangBerjalan = false;
                         break;
                     default:
                         System.out.println("Pilihan tidak tersedia.");
                 }
-            } catch (RuntimeException e) {
-                System.out.println("Gagal: " + e.getMessage());
+            } catch (RuntimeException kesalahan) {
+                System.out.println("Gagal: " + kesalahan.getMessage());
             }
         }
 
-        if (session.isLoggedIn()) {
-            showSession();
+        if (sesi.sudahMasuk()) {
+            tampilSesi();
         }
     }
 
     // mengambil email dan kata sandi lalu meminta service memeriksanya
-    private void login() {
-        String email = io.readLine("Email: ");
-        String password = io.readLine("Kata sandi: ");
-        User user = authService.login(email, password);
+    private void masuk() {
+        String email = masukan.readLine("Email: ");
+        String kataSandi = masukan.readLine("Kata sandi: ");
+        User pengguna = layananAuth.masuk(email, kataSandi);
 
-        session.login(user);
+        sesi.masuk(pengguna);
         System.out.println("Login berhasil.");
     }
 
     // mengambil data pendaftaran dan membuat akun pembeli
-    private void register() {
-        String nama = io.readLine("Nama: ");
-        String email = io.readLine("Email: ");
-        String password = io.readLine(
+    private void daftar() {
+        String nama = masukan.readLine("Nama: ");
+        String email = masukan.readLine("Email: ");
+        String kataSandi = masukan.readLine(
                 "Kata sandi (min. 8 karakter): "
         );
 
-        User user = authService.registerPembeli(
+        User pengguna = layananAuth.daftar(
                 nama,
                 email,
-                password
+                kataSandi
         );
-        session.login(user);
+        sesi.masuk(pengguna);
 
-        System.out.println("Pendaftaran berhasil. Selamat datang, " + user.getNama() + ".");
+        System.out.println("Pendaftaran berhasil. Selamat datang, " + pengguna.nama() + ".");
     }
 
     // menjalankan permintaan token dan penggantian kata sandi
-    private void forgotPassword() {
-        String email = io.readLine("Email akun: ");
-        resetService.requestReset(email);
+    private void lupaSandi() {
+        String email = masukan.readLine("Email akun: ");
+        layananReset.buatToken(email);
 
         System.out.println("Jika email terdaftar, token reset telah dibuat.");
-        if (io.confirm("Apakah ingin langsung memasukkan token sekarang?")) {
-            String token = io.readLine("Token reset: ");
-            String password = io.readLine("Kata sandi baru (min. 8 karakter): ");
-            resetService.resetPassword(token, password);
+        if (masukan.confirm("Apakah ingin langsung memasukkan token sekarang?")) {
+            String tokenReset = masukan.readLine("Token reset: ");
+            String kataSandi = masukan.readLine("Kata sandi baru (min. 8 karakter): ");
+            layananReset.gantiSandi(tokenReset, kataSandi);
             System.out.println("Kata sandi berhasil diperbarui.");
         }
     }
 
     // menampilkan identitas pengguna yang berhasil login
-    private void showSession() {
-        User user = session.getUser();
+    private void tampilSesi() {
+        User pengguna = sesi.getUser();
 
         System.out.println("\nLogin berhasil!");
-        System.out.println("Nama: " + user.getNama());
-        System.out.println("Role: " + user.label());
+        System.out.println("Nama: " + pengguna.nama());
+        System.out.println("Role: " + pengguna.label());
     }
 }
