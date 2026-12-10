@@ -41,6 +41,20 @@ Baris pertama file Java harus sesuai foldernya, misalnya file di `order/service/
 package id.ac.polinema.sortik.order.service;
 ```
 
+## Modul Katalog (Arthur)
+
+Setelah login, menu katalog menyediakan lihat/tambah/edit/hapus produk, unduh foto unggahan,
+kelola kategori, dan lihat informasi toko/rekening. Pengubahan toko hanya untuk admin;
+produk dan kategori hanya dapat dikelola staff/admin.
+
+Produk menyimpan satu foto utama. Foto dapat berupa tautan HTTPS atau berkas JPG, PNG,
+dan WebP maksimal 2 MB. Unggahan disimpan sebagai BYTEA di tabel `berkas`, bukan di disk;
+unduhan disimpan ke `unduhan/`. Saat mengedit produk, perubahan stok diterapkan sebagai
+selisih dari stok saat form dibuka supaya checkout yang bersamaan tidak tertimpa.
+Kolom `rak_kode` hanya ditampilkan, tidak diedit.
+
+Rancangan dan alasan pemisahan class: [docs/ARTHUR-KATALOG](../docs/ARTHUR-KATALOG.md).
+
 ## lib/
 
 Dua JAR sudah ikut di-commit, tidak perlu mengunduh lagi (NetBeans: *Libraries → Add JAR/Folder*):
