@@ -8,6 +8,7 @@ import id.ac.polinema.sortik.auth.service.PasswordResetService;
 import id.ac.polinema.sortik.core.ConsoleIO;
 import id.ac.polinema.sortik.core.Menu;
 
+// menu autentikasi versi terminal yang tetap disimpan di project
 public class AuthMenu implements Menu {
 
     private final ConsoleIO io;
@@ -15,12 +16,7 @@ public class AuthMenu implements Menu {
     private final PasswordResetService resetService;
     private final Session session;
 
-    public AuthMenu(
-            ConsoleIO io,
-            AuthService authService,
-            PasswordResetService resetService,
-            Session session
-    ) {
+    public AuthMenu(ConsoleIO io, AuthService authService, PasswordResetService resetService, Session session) {
         this.io = io;
         this.authService = authService;
         this.resetService = resetService;
@@ -33,6 +29,7 @@ public class AuthMenu implements Menu {
     }
 
     @Override
+    // menu auth versi terminal, halaman utama aplikasi sekarang memakai gui
     public void run() {
         boolean running = true;
 
@@ -50,19 +47,15 @@ public class AuthMenu implements Menu {
                     case 1:
                         login();
                         break;
-
                     case 2:
                         register();
                         break;
-
                     case 3:
                         forgotPassword();
                         break;
-
                     case 0:
                         running = false;
                         break;
-
                     default:
                         System.out.println("Pilihan tidak tersedia.");
                 }
@@ -76,17 +69,17 @@ public class AuthMenu implements Menu {
         }
     }
 
+    // mengambil email dan kata sandi lalu meminta service memeriksanya
     private void login() {
         String email = io.readLine("Email: ");
         String password = io.readLine("Kata sandi: ");
-
         User user = authService.login(email, password);
 
         session.login(user);
-
         System.out.println("Login berhasil.");
     }
 
+    // mengambil data pendaftaran dan membuat akun pembeli
     private void register() {
         String nama = io.readLine("Nama: ");
         String email = io.readLine("Email: ");
@@ -99,37 +92,26 @@ public class AuthMenu implements Menu {
                 email,
                 password
         );
-
         session.login(user);
 
-        System.out.println(
-                "Pendaftaran berhasil. Selamat datang, "
-                        + user.getNama() + "."
-        );
+        System.out.println("Pendaftaran berhasil. Selamat datang, " + user.getNama() + ".");
     }
 
+    // menjalankan permintaan token dan penggantian kata sandi
     private void forgotPassword() {
         String email = io.readLine("Email akun: ");
-
         resetService.requestReset(email);
 
-        System.out.println(
-                "Jika email terdaftar, token reset telah dibuat."
-        );
-
+        System.out.println("Jika email terdaftar, token reset telah dibuat.");
         if (io.confirm("Apakah ingin langsung memasukkan token sekarang?")) {
             String token = io.readLine("Token reset: ");
-
-            String password = io.readLine(
-                    "Kata sandi baru (min. 8 karakter): "
-            );
-
+            String password = io.readLine("Kata sandi baru (min. 8 karakter): ");
             resetService.resetPassword(token, password);
-
             System.out.println("Kata sandi berhasil diperbarui.");
         }
     }
 
+    // menampilkan identitas pengguna yang berhasil login
     private void showSession() {
         User user = session.getUser();
 

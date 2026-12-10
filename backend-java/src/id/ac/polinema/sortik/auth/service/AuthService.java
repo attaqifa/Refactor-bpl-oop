@@ -7,19 +7,23 @@ import id.ac.polinema.sortik.auth.repository.UserRepository;
 import java.util.Locale;
 import java.util.Optional;
 
+// class ini mengatur proses login dan pendaftaran pengguna
 public class AuthService {
 
+    // batas salah login sebelum akun dikunci sementara
     private static final int MAX_ATTEMPTS = 5;
 
     private final UserRepository repository;
     private final PasswordHasher hasher;
 
+    // repository dan hasher diterima dari luar supaya gampang diganti saat pengujian
     public AuthService(UserRepository repository, PasswordHasher hasher){
         this.repository = repository;
         this.hasher = hasher;
     }
 
-    // Pendaftaran aplikasi hanya untuk Pembeli
+    // pendaftaran dari aplikasi hanya dibuka untuk pembeli
+    // pendaftaran dari aplikasi selalu membuat akun pembeli
     public User registerPembeli(String nama, String email, String password) {
         String cleanName = nama == null ? "" : nama.trim();
         String cleanEmail = normalizeEmail(email);
@@ -29,6 +33,7 @@ public class AuthService {
         return repository.registerPembeli(cleanName, cleanEmail, hasher.hash(password));
     }
 
+    // memeriksa email, password, status akun, dan batas login gagal
     public User login(String email, String password) {
         String cleanEmail = normalizeEmail(email);
         String lockKey = cleanEmail;
@@ -63,6 +68,7 @@ public class AuthService {
         return user;
     }
 
+    // mengecek data sebelum akun baru disimpan
     private void validateRegistration(String nama, String email, String password){
         if (nama.isBlank()) {
             throw new IllegalArgumentException("Nama wajib diisi.");
@@ -80,6 +86,7 @@ public class AuthService {
         }
     }
 
+    // merapikan email supaya pencarian tidak terganggu spasi atau huruf besar
     private String normalizeEmail(String email) {
         return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }
