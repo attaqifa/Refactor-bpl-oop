@@ -3,9 +3,12 @@ package id.ac.polinema.sortik.auth.entity;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+// class ini memilih objek pembeli, staff, atau admin dari data database
 public final class UserFactory {
+    // constructor dibuat private karena class ini cukup dipakai lewat method static
     private UserFactory() { }
 
+    // mengubah data dari database menjadi objek sesuai role pengguna
     public static User fromRow(ResultSet row) throws SQLException {
         long id = row.getLong("id");
         String nama = row.getString("nama");

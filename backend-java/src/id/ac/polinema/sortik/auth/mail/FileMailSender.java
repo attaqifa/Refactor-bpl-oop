@@ -6,9 +6,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 
+// pengirim email simulasi yang menyimpan pesan ke file
 public class FileMailSender implements MailSender {
     private final Path directory;
 
+    // kalo folder ga ditentukan, pesan disimpan di folder email
     public FileMailSender(){
         this(Path.of("email"));
     }
@@ -18,6 +20,7 @@ public class FileMailSender implements MailSender {
     }
 
     @Override
+    // nyimpan isi email simulasi ke dalam file teks
     public void send(String recipient, String subject, String message){
         try {
             Files.createDirectories(directory);
