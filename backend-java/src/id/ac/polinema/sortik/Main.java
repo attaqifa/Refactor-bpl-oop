@@ -1,5 +1,9 @@
 package id.ac.polinema.sortik;
 
+import id.ac.polinema.sortik.order.menu.CartMenu;
+import id.ac.polinema.sortik.order.repository.CartRepository;
+import id.ac.polinema.sortik.order.repository.JdbcCartRepository;
+import id.ac.polinema.sortik.order.service.CartService;
 import id.ac.polinema.sortik.auth.entity.Session;
 import id.ac.polinema.sortik.auth.mail.LogMailSender;
 import id.ac.polinema.sortik.auth.menu.AuthMenu;
@@ -82,10 +86,13 @@ public class Main {
             ProductService productService = new ProductService(productRepository, fileStorage);
             CategoryService categoryService = new CategoryService(categoryRepository);
             StoreService storeService = new StoreService(storeRepository, fileStorage);
+            CartRepository cartRepository = new JdbcCartRepository();;
+            CartService cartService = new CartService(cartRepository, productRepository);
 
             menus.add(new ProductMenu(io, productService, categoryService, fileService, session));
             menus.add(new CategoryMenu(io, categoryService, session));
             menus.add(new StoreMenu(io, storeService, fileService, session));
+            menus.add(new CartMenu(io, cartService, productService, session));
 
             new MainMenu(io, menus).run();
         }
