@@ -11,7 +11,7 @@ public class CartService {
     private final CartRepository carts;
     private final ProductRepository products;
 
-    public CartService(CartRepository carts, ProductRepository  products) {
+    public CartService(CartRepository carts, ProductRepository products) {
         this.carts = carts;
         this.products = products;
     }
@@ -19,6 +19,7 @@ public class CartService {
     public List<CartItem> findByUser(long userId) {
         return carts.findByUser(userId);
     }
+
     public void add(long userId, long productId, int quantity) {
         if (quantity < 1) {
             throw new AppException("Jumlah minimal 1.");
@@ -32,13 +33,26 @@ public class CartService {
         }
         if (inCart + quantity > product.getStok()) {
             throw new AppException("Stok tidak mencukupi");
-        } 
+        }
         carts.add(userId, productId, quantity);
     }
+
     public void update(long userId, long productId, int quantity) {
+        if (quantity < 0) {
+            throw new AppException("Jumlah tidak boleh negatif");
+        }
+        if (quantity == 0) {
+            delete(userId, productId);
+            return;
+        }
+        Product product = products.findById(productId).orElseThrow(() -> new AppException("Barang tidak ditemukan."));
+        if (quantity > product.getStok()) {
+            throw new AppException("Stok tidak mencukupi.");
+        }
+        carts.update(userId, productId, quantity);
     }
 
     public void delete(long userId, long productId) {
         carts.delete(userId, productId);
     }
-} 
+}
