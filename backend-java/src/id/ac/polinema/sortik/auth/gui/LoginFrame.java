@@ -14,125 +14,125 @@ import javax.swing.SwingWorker;
 
 // halaman gui untuk pengguna masuk ke akun sortik
 public class LoginFrame extends JFrame {
-    private final AuthService authService;
-    private final PasswordResetService resetService;
-    private final Session session;
+    private final AuthService layananAuth;
+    private final PasswordResetService layananReset;
+    private final Session sesi;
 
-    private final JTextField emailField;
-    private final JPasswordField passwordField;
-    private final JButton loginButton;
+    private final JTextField kolomEmail;
+    private final JPasswordField kolomKataSandi;
+    private final JButton tombolMasuk;
 
     // menyiapkan halaman login dan menerima service yang dibutuhkan
-    public LoginFrame(AuthService authService, PasswordResetService resetService, Session session) {
-        this.authService = authService;
-        this.resetService = resetService;
-        this.session = session;
+    public LoginFrame(AuthService layananAuth, PasswordResetService layananReset, Session sesi) {
+        this.layananAuth = layananAuth;
+        this.layananReset = layananReset;
+        this.sesi = sesi;
 
-        AuthStyle.configureFrame(this, "SORTIK - Masuk");
+        AuthStyle.aturJendela(this, "SORTIK - Masuk");
 
-        JPanel form = AuthStyle.createFormPanel();
-        form.setPreferredSize(new java.awt.Dimension(500, 560));
+        JPanel formulir = AuthStyle.buatForm();
+        formulir.setPreferredSize(new java.awt.Dimension(500, 560));
 
-        form.add(AuthStyle.createTitle("Masuk"));
-        AuthStyle.addVerticalGap(form, 10);
-        form.add(AuthStyle.createSubtitle("Masuk untuk melanjutkan ke SORTIK."));
-        AuthStyle.addVerticalGap(form, 34);
+        formulir.add(AuthStyle.buatJudul("Masuk"));
+        AuthStyle.beriJarak(formulir, 10);
+        formulir.add(AuthStyle.buatSubjudul("Masuk untuk melanjutkan ke SORTIK."));
+        AuthStyle.beriJarak(formulir, 34);
 
-        emailField = AuthStyle.createTextField("nama@email.com");
-        form.add(AuthStyle.createFieldGroup(
-            "Email", AuthStyle.createFieldShell(emailField, null)));
-        AuthStyle.addVerticalGap(form, 24);
+        kolomEmail = AuthStyle.buatKolom("nama@email.com");
+        formulir.add(AuthStyle.gabungKolom(
+            "Email", AuthStyle.bungkus(kolomEmail, null)));
+        AuthStyle.beriJarak(formulir, 24);
 
-        passwordField = AuthStyle.createPasswordField("Kata sandi");
-        form.add(AuthStyle.createFieldGroup(
+        kolomKataSandi = AuthStyle.buatKolomSandi("Kata sandi");
+        formulir.add(AuthStyle.gabungKolom(
                 "Kata Sandi",
-                AuthStyle.createFieldShell(passwordField, AuthStyle.createEyeButton(passwordField))
+                AuthStyle.bungkus(kolomKataSandi, AuthStyle.buatMata(kolomKataSandi))
         ));
-        AuthStyle.addVerticalGap(form, 26);
+        AuthStyle.beriJarak(formulir, 26);
 
-        loginButton = AuthStyle.createPrimaryButton("Masuk");
-        loginButton.addActionListener(event -> login());
-        form.add(loginButton);
+        tombolMasuk = AuthStyle.buatTombol("Masuk");
+        tombolMasuk.addActionListener(aksi -> masuk());
+        formulir.add(tombolMasuk);
 
-        AuthStyle.addVerticalGap(form, 8);
-        JButton forgotButton = AuthStyle.createLinkButton("Lupa kata sandi?");
-        forgotButton.addActionListener(event -> {
+        AuthStyle.beriJarak(formulir, 8);
+        JButton tombolLupaKataSandi = AuthStyle.buatLink("Lupa kata sandi?");
+        tombolLupaKataSandi.addActionListener(aksi -> {
             dispose();
-            new ForgotPasswordFrame(authService, resetService, session).setVisible(true);
+            new ForgotPasswordFrame(layananAuth, layananReset, sesi).setVisible(true);
         });
-        form.add(forgotButton);
+        formulir.add(tombolLupaKataSandi);
 
-        AuthStyle.addVerticalGap(form, 12);
-        form.add(new javax.swing.JSeparator());
-        AuthStyle.addVerticalGap(form, 12);
+        AuthStyle.beriJarak(formulir, 12);
+        formulir.add(new javax.swing.JSeparator());
+        AuthStyle.beriJarak(formulir, 12);
 
-        JPanel registerRow = new JPanel();
-        registerRow.setOpaque(false);
-        registerRow.add(new javax.swing.JLabel("Belum punya akun?"));
-        JButton registerButton = AuthStyle.createLinkButton("Daftar gratis");
-        registerButton.addActionListener(event -> {
+        JPanel barisDaftar = new JPanel();
+        barisDaftar.setOpaque(false);
+        barisDaftar.add(new javax.swing.JLabel("Belum punya akun?"));
+        JButton tombolDaftar = AuthStyle.buatLink("Daftar gratis");
+        tombolDaftar.addActionListener(aksi -> {
             dispose();
-            new RegisterFrame(authService, resetService, session).setVisible(true);
+            new RegisterFrame(layananAuth, layananReset, sesi).setVisible(true);
         });
-        registerRow.add(registerButton);
-        registerRow.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
-        form.add(registerRow);
+        barisDaftar.add(tombolDaftar);
+        barisDaftar.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+        formulir.add(barisDaftar);
 
-        setContentPane(AuthStyle.createPage(form));
+        setContentPane(AuthStyle.buatHalaman(formulir));
 
-        getRootPane().setDefaultButton(loginButton);
+        getRootPane().setDefaultButton(tombolMasuk);
     }
 
     // mengambil input lalu meminta authservice memproses login
-    private void login() {
-        String email = emailField.getText().trim();
-        String password = new String(passwordField.getPassword());
+    private void masuk() {
+        String email = kolomEmail.getText().trim();
+        String kataSandi = new String(kolomKataSandi.getPassword());
 
-        if (email.isBlank() || password.isBlank()) {
-            showError("Email dan kata sandi wajib diisi.");
+        if (email.isBlank() || kataSandi.isBlank()) {
+            pesanGagal("Email dan kata sandi wajib diisi.");
             return;
         }
 
-        setFormEnabled(false);
+        aturForm(false);
         new SwingWorker<User, Void>() {
             @Override
             protected User doInBackground() {
-                return authService.login(email, password);
+                return layananAuth.masuk(email, kataSandi);
             }
 
             @Override
             protected void done() {
-                setFormEnabled(true);
+                aturForm(true);
                 try {
-                    User user = get();
-                    session.login(user);
+                    User pengguna = get();
+                    sesi.masuk(pengguna);
                     dispose();
-                    new RoleHomeFrame(session, authService, resetService).setVisible(true);
-                } catch (Exception exception) {
-                    showError(messageFrom(exception));
+                    new RoleHomeFrame(sesi, layananAuth, layananReset).setVisible(true);
+                } catch (Exception kesalahan) {
+                    pesanGagal(pesanError(kesalahan));
                 }
             }
         }.execute();
     }
 
     // menonaktifkan tombol sementara saat proses login berjalan
-    private void setFormEnabled(boolean enabled) {
-        emailField.setEnabled(enabled);
-        passwordField.setEnabled(enabled);
-        loginButton.setEnabled(enabled);
-        loginButton.setText(enabled ? "Masuk" : "Memproses...");
+    private void aturForm(boolean aktif) {
+        kolomEmail.setEnabled(aktif);
+        kolomKataSandi.setEnabled(aktif);
+        tombolMasuk.setEnabled(aktif);
+        tombolMasuk.setText(aktif ? "Masuk" : "Memproses...");
     }
 
     // menampilkan pesan kalau login gagal
-    private void showError(String message) {
-        JOptionPane.showMessageDialog(this, message, "Login gagal", JOptionPane.ERROR_MESSAGE);
+    private void pesanGagal(String pesan) {
+        JOptionPane.showMessageDialog(this, pesan, "Login gagal", JOptionPane.ERROR_MESSAGE);
     }
 
-    private String messageFrom(Exception exception) {
-        Throwable cause = exception.getCause();
-        if (cause != null && cause.getMessage() != null) {
-            return cause.getMessage();
+    private String pesanError(Exception kesalahan) {
+        Throwable penyebab = kesalahan.getCause();
+        if (penyebab != null && penyebab.getMessage() != null) {
+            return penyebab.getMessage();
         }
-        return exception.getMessage() == null ? "Terjadi kesalahan saat login." : exception.getMessage();
+        return kesalahan.getMessage() == null ? "Terjadi kesalahan saat login." : kesalahan.getMessage();
     }
 }

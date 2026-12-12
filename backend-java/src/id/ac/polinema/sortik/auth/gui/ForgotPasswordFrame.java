@@ -12,118 +12,118 @@ import javax.swing.JTextField;
 
 // halaman gui untuk meminta token dan mengganti kata sandi
 public class ForgotPasswordFrame extends JFrame {
-    private final AuthService authService;
-    private final PasswordResetService resetService;
-    private final Session session;
+    private final AuthService layananAuth;
+    private final PasswordResetService layananReset;
+    private final Session sesi;
 
-    private final JTextField emailField, tokenField;
-    private final JPasswordField newPasswordField;
-    private final JButton requestButton, resetButton;
+    private final JTextField kolomEmail, kolomToken;
+    private final JPasswordField kolomKataSandiBaru;
+    private final JButton tombolMintaToken, tombolReset;
 
     // menyiapkan halaman lupa kata sandi
-    public ForgotPasswordFrame(AuthService authService, PasswordResetService resetService, Session session){
-        this.authService = authService;
-        this.resetService = resetService;
-        this.session = session;
+    public ForgotPasswordFrame(AuthService layananAuth, PasswordResetService layananReset, Session sesi){
+        this.layananAuth = layananAuth;
+        this.layananReset = layananReset;
+        this.sesi = sesi;
 
-        AuthStyle.configureFrame(this, "SORTIK - Lupa Kata Sandi");
+        AuthStyle.aturJendela(this, "SORTIK - Lupa Kata Sandi");
 
-        JPanel form = AuthStyle.createFormPanel();
-        form.setPreferredSize(new java.awt.Dimension(500, 650));
+        JPanel formulir = AuthStyle.buatForm();
+        formulir.setPreferredSize(new java.awt.Dimension(500, 650));
 
-        form.add(AuthStyle.createTitle("Lupa kata sandi?"));
-        AuthStyle.addVerticalGap(form, 10);
-        form.add(AuthStyle.createSubtitle("Buat token reset untuk akun SORTIK kamu."));
-        AuthStyle.addVerticalGap(form, 30);
+        formulir.add(AuthStyle.buatJudul("Lupa kata sandi?"));
+        AuthStyle.beriJarak(formulir, 10);
+        formulir.add(AuthStyle.buatSubjudul("Buat token reset untuk akun SORTIK kamu."));
+        AuthStyle.beriJarak(formulir, 30);
 
-        emailField = AuthStyle.createTextField("nama@email.com");
-        form.add(AuthStyle.createFieldGroup(
-                "Email", AuthStyle.createFieldShell(emailField, null)));
-        AuthStyle.addVerticalGap(form, 18);
+        kolomEmail = AuthStyle.buatKolom("nama@email.com");
+        formulir.add(AuthStyle.gabungKolom(
+                "Email", AuthStyle.bungkus(kolomEmail, null)));
+        AuthStyle.beriJarak(formulir, 18);
 
-        requestButton = AuthStyle.createPrimaryButton("Kirim token reset");
-        requestButton.addActionListener(event -> requestToken());
-        form.add(requestButton);
+        tombolMintaToken = AuthStyle.buatTombol("Kirim token reset");
+        tombolMintaToken.addActionListener(aksi -> kirimToken());
+        formulir.add(tombolMintaToken);
 
-        AuthStyle.addVerticalGap(form, 22);
-        tokenField = AuthStyle.createTextField("Masukkan token dari email simulasi");
-        form.add(AuthStyle.createFieldGroup(
-                "Token Reset", AuthStyle.createFieldShell(tokenField, null)));
-        AuthStyle.addVerticalGap(form, 18);
+        AuthStyle.beriJarak(formulir, 22);
+        kolomToken = AuthStyle.buatKolom("Masukkan token dari email simulasi");
+        formulir.add(AuthStyle.gabungKolom(
+                "Token Reset", AuthStyle.bungkus(kolomToken, null)));
+        AuthStyle.beriJarak(formulir, 18);
 
-        newPasswordField = AuthStyle.createPasswordField("Minimal 8 karakter");
-        form.add(AuthStyle.createFieldGroup(
+        kolomKataSandiBaru = AuthStyle.buatKolomSandi("Minimal 8 karakter");
+        formulir.add(AuthStyle.gabungKolom(
                 "Kata Sandi Baru",
-                AuthStyle.createFieldShell(newPasswordField, AuthStyle.createEyeButton(newPasswordField))
+                AuthStyle.bungkus(kolomKataSandiBaru, AuthStyle.buatMata(kolomKataSandiBaru))
         ));
-        AuthStyle.addVerticalGap(form, 24);
+        AuthStyle.beriJarak(formulir, 24);
 
-        resetButton = AuthStyle.createPrimaryButton("Ubah kata sandi");
-        resetButton.addActionListener(event -> resetPassword());
-        form.add(resetButton);
+        tombolReset = AuthStyle.buatTombol("Ubah kata sandi");
+        tombolReset.addActionListener(aksi -> gantiSandi());
+        formulir.add(tombolReset);
 
-        AuthStyle.addVerticalGap(form, 18);
-        JButton backButton = AuthStyle.createLinkButton("Kembali ke Masuk");
-        backButton.addActionListener(event -> backToLogin());
-        form.add(backButton);
+        AuthStyle.beriJarak(formulir, 18);
+        JButton tombolKembali = AuthStyle.buatLink("Kembali ke Masuk");
+        tombolKembali.addActionListener(aksi -> keLogin());
+        formulir.add(tombolKembali);
 
-        setContentPane(AuthStyle.createPage(form));
+        setContentPane(AuthStyle.buatHalaman(formulir));
     }
 
     // meminta token reset untuk email yang dimasukkan
-    private void requestToken() {
-        String email = emailField.getText().trim();
+    private void kirimToken() {
+        String email = kolomEmail.getText().trim();
         if (email.isBlank()) {
-            showError("Email wajib diisi.");
+            pesanGagal("Email wajib diisi.");
             return;
         }
 
         try {
-            resetService.requestReset(email);
+            layananReset.buatToken(email);
             JOptionPane.showMessageDialog(
                     this,
                     "Permintaan reset diproses. Token akan ditampilkan melalui email simulasi SORTIK.",
                     "Token reset dibuat",
                     JOptionPane.INFORMATION_MESSAGE
             );
-            tokenField.requestFocusInWindow();
-        } catch (RuntimeException exception) {
-            showError(exception.getMessage());
+            kolomToken.requestFocusInWindow();
+        } catch (RuntimeException kesalahan) {
+            pesanGagal(kesalahan.getMessage());
         }
     }
 
     // mengirim token dan kata sandi baru untuk diperiksa service
-    private void resetPassword() {
-        String token = tokenField.getText().trim();
-        String newPassword = new String(newPasswordField.getPassword());
+    private void gantiSandi() {
+        String tokenReset = kolomToken.getText().trim();
+        String kataSandiBaru = new String(kolomKataSandiBaru.getPassword());
 
-        if (token.isBlank() || newPassword.isBlank()) {
-            showError("Token dan kata sandi baru wajib diisi.");
+        if (tokenReset.isBlank() || kataSandiBaru.isBlank()) {
+            pesanGagal("Token dan kata sandi baru wajib diisi.");
             return;
         }
 
         try {
-            resetService.resetPassword(token, newPassword);
+            layananReset.gantiSandi(tokenReset, kataSandiBaru);
             JOptionPane.showMessageDialog(
                     this,
                     "Kata sandi berhasil diperbarui. Silakan masuk kembali.",
                     "Berhasil",
                     JOptionPane.INFORMATION_MESSAGE
             );
-            backToLogin();
-        } catch (RuntimeException exception) {
-            showError(exception.getMessage());
+            keLogin();
+        } catch (RuntimeException kesalahan) {
+            pesanGagal(kesalahan.getMessage());
         }
     }
 
     // kembali ke halaman login
-    private void backToLogin() {
+    private void keLogin() {
         dispose();
-        new LoginFrame(authService, resetService, session).setVisible(true);
+        new LoginFrame(layananAuth, layananReset, sesi).setVisible(true);
     }
 
-    private void showError(String message) {
+    private void pesanGagal(String pesan) {
         JOptionPane.showMessageDialog(
-                this, message == null ? "Terjadi kesalahan." : message, "Lupa kata sandi", JOptionPane.ERROR_MESSAGE);
+                this, pesan == null ? "Terjadi kesalahan." : pesan, "Lupa kata sandi", JOptionPane.ERROR_MESSAGE);
     }
 }
