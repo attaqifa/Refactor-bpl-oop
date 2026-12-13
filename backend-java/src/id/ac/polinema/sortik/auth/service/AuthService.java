@@ -11,65 +11,65 @@ import java.util.Optional;
 public class AuthService {
 
     // batas salah login sebelum akun dikunci sementara
-    private static final int MAX_ATTEMPTS = 5;
+    private static final int BATAS_PERCOBAAN_LOGIN = 5;
 
-    private final UserRepository repository;
-    private final PasswordHasher hasher;
+    private final UserRepository repositori;
+    private final PasswordHasher pengolahHashSandi;
 
-    // repository dan hasher diterima dari luar supaya gampang diganti saat pengujian
-    public AuthService(UserRepository repository, PasswordHasher hasher){
-        this.repository = repository;
-        this.hasher = hasher;
+    // repositori dan pengolah hash kata sandi diterima dari luar supaya gampang diganti saat pengujian
+    public AuthService(UserRepository repositori, PasswordHasher pengolahHashSandi){
+        this.repositori = repositori;
+        this.pengolahHashSandi = pengolahHashSandi;
     }
 
     // pendaftaran dari aplikasi hanya dibuka untuk pembeli
     // pendaftaran dari aplikasi selalu membuat akun pembeli
-    public User registerPembeli(String nama, String email, String password) {
-        String cleanName = nama == null ? "" : nama.trim();
-        String cleanEmail = normalizeEmail(email);
+    public User daftar(String nama, String email, String kataSandi) {
+        String namaBersih = nama == null ? "" : nama.trim();
+        String emailBersih = rapiEmail(email);
 
-        validateRegistration(cleanName, cleanEmail, password);
+        cekDaftar(namaBersih, emailBersih, kataSandi);
 
-        return repository.registerPembeli(cleanName, cleanEmail, hasher.hash(password));
+        return repositori.simpanPembeli(namaBersih, emailBersih, pengolahHashSandi.buatHash(kataSandi));
     }
 
-    // memeriksa email, password, status akun, dan batas login gagal
-    public User login(String email, String password) {
-        String cleanEmail = normalizeEmail(email);
-        String lockKey = cleanEmail;
+    // memeriksa email, kata sandi, status akun, dan batas login gagal
+    public User masuk(String email, String kataSandi) {
+        String emailBersih = rapiEmail(email);
+        String kunciLogin = emailBersih;
 
-        if (repository.isLocked(lockKey)) {
+        if (repositori.terkunci(kunciLogin)) {
             throw new IllegalArgumentException("Terlalu banyak percobaan. Coba lagi setelah 60 detik.");
         }
 
-        Optional<String> storedHash = repository.findPasswordHash(cleanEmail);
-        boolean valid = storedHash.isPresent() && hasher.verify(password, storedHash.get());
+        Optional<String> hashTersimpan = repositori.ambilHash(emailBersih);
+        boolean kataSandiCocok = hashTersimpan.isPresent() && pengolahHashSandi.cekHash(kataSandi, hashTersimpan.get());
 
-        if (!valid) {
-            int attempts = repository.recordFailedLogin(lockKey);
+        if (!kataSandiCocok) {
+            int jumlahPercobaan = repositori.catatGagal(kunciLogin);
 
-            if (attempts >= MAX_ATTEMPTS) {
+            if (jumlahPercobaan >= BATAS_PERCOBAAN_LOGIN) {
                 throw new IllegalArgumentException("Login gagal 5 kali. Akun dikunci selama 60 detik.");
             }
 
-            throw new IllegalArgumentException("Email atau kata sandi salah. Percobaan " + attempts + "/5.");
+            throw new IllegalArgumentException("Email atau kata sandi salah. Percobaan " + jumlahPercobaan + "/5.");
         }
 
-        User user = repository.findByEmail(cleanEmail)
+        User pengguna = repositori.cariEmail(emailBersih)
             .orElseThrow(() -> new IllegalArgumentException("Akun tidak ditemukan."));
 
-        String status = repository.findStatus(cleanEmail).orElse("nonaktif");
+        String statusAkun = repositori.ambilStatus(emailBersih).orElse("nonaktif");
 
-        if (!"aktif".equalsIgnoreCase(status)) {
+        if (!"aktif".equalsIgnoreCase(statusAkun)) {
             throw new IllegalArgumentException("Akun sedang nonaktif.");
         }
-        repository.clearFailedLogin(lockKey);
+        repositori.hapusGagal(kunciLogin);
 
-        return user;
+        return pengguna;
     }
 
     // mengecek data sebelum akun baru disimpan
-    private void validateRegistration(String nama, String email, String password){
+    private void cekDaftar(String nama, String email, String kataSandi){
         if (nama.isBlank()) {
             throw new IllegalArgumentException("Nama wajib diisi.");
         }
@@ -79,7 +79,7 @@ public class AuthService {
             throw new IllegalArgumentException("Format email tidak valid.");
         }
 
-        if (password == null || password.length() < 8) {
+        if (kataSandi == null || kataSandi.length() < 8) {
             throw new IllegalArgumentException(
                     "Kata sandi minimal 8 karakter."
             );
@@ -87,7 +87,7 @@ public class AuthService {
     }
 
     // merapikan email supaya pencarian tidak terganggu spasi atau huruf besar
-    private String normalizeEmail(String email) {
+    private String rapiEmail(String email) {
         return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }
 }

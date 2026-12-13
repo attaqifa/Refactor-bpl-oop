@@ -2,29 +2,29 @@ package id.ac.polinema.sortik.auth.entity;
 
 public abstract class User {
     private final long id;
-    private final String nama, email, role;
+    private final String nama, email, peran;
 
-    protected User(long id, String nama, String email, String role) {
+    protected User(long id, String nama, String email, String peran) {
         this.id = id;
         this.nama = nama;
         this.email = email;
-        this.role = role;
+        this.peran = peran;
     }
 
     public long getId(){
         return id;
     }
 
-    public String getNama(){
+    public String nama(){
         return nama;
     }
 
-    public String getEmail(){
+    public String email(){
         return email;
     }
 
-    public String getRole(){
-        return role;
+    public String peran(){
+        return peran;
     }
 
     public abstract boolean bolehLihatSemuaPesanan();

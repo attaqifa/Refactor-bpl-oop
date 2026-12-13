@@ -9,52 +9,52 @@ import org.bouncycastle.crypto.params.Argon2Parameters;
 // class ini menjalankan hashing kata sandi dengan argon2id
 public class Argon2PasswordHasher implements PasswordHasher {
     // pengaturan argon2id disamakan dengan format hash di database
-    private static final int MEMORY_KB = 65536, ITERATIONS = 4, PARALLELISM = 1, SALT_LENGTH = 16, HASH_LENGTH = 32;
-    private final SecureRandom random = new SecureRandom();
+    private static final int MEMORI_KB = 65536, JUMLAH_PENGULANGAN = 4, TINGKAT_PARALEL = 1, PANJANG_GARAM = 16, PANJANG_HASH = 32;
+    private final SecureRandom angkaAcak = new SecureRandom();
 
     @Override
     // membuat salt acak lalu menghasilkan hash kata sandi
-    public String hash(String password) {
-        byte[] salt = new byte[SALT_LENGTH];
-        random.nextBytes(salt);
-        byte[] hash = derive(password, salt, MEMORY_KB, ITERATIONS, PARALLELISM, HASH_LENGTH);
-        return "$argon2id$v=19$m=" + MEMORY_KB + ",t=" + ITERATIONS + ",p=" + PARALLELISM
-                + "$" + Base64.getEncoder().withoutPadding().encodeToString(salt)
-                + "$" + Base64.getEncoder().withoutPadding().encodeToString(hash);
+    public String buatHash(String kataSandi) {
+        byte[] garam = new byte[PANJANG_GARAM];
+        angkaAcak.nextBytes(garam);
+        byte[] buatHash = hashArgon2(kataSandi, garam, MEMORI_KB, JUMLAH_PENGULANGAN, TINGKAT_PARALEL, PANJANG_HASH);
+        return "$argon2id$v=19$m=" + MEMORI_KB + ",t=" + JUMLAH_PENGULANGAN + ",p=" + TINGKAT_PARALEL
+                + "$" + Base64.getEncoder().withoutPadding().encodeToString(garam)
+                + "$" + Base64.getEncoder().withoutPadding().encodeToString(buatHash);
     }
 
     @Override
     // memeriksa hash yang tersimpan dengan kata sandi yang dimasukkan
-    public boolean verify(String password, String encodedHash) {
+    public boolean cekHash(String kataSandi, String hashTersimpan) {
         try {
-            String[] parts = encodedHash.split("\\$");
-            if (parts.length != 6 || !"argon2id".equals(parts[1]) || !"v=19".equals(parts[2])) return false;
-            String[] params = parts[3].split(",");
-            int memory = Integer.parseInt(params[0].substring(2));
-            int iterations = Integer.parseInt(params[1].substring(2));
-            int parallelism = Integer.parseInt(params[2].substring(2));
-            byte[] salt = Base64.getDecoder().decode(parts[4]);
-            byte[] expected = Base64.getDecoder().decode(parts[5]);
-            byte[] actual = derive(password, salt, memory, iterations, parallelism, expected.length);
-            return MessageDigest.isEqual(expected, actual);
-        } catch (RuntimeException e) {
+            String[] bagianHash = hashTersimpan.split("\\$");
+            if (bagianHash.length != 6 || !"argon2id".equals(bagianHash[1]) || !"v=19".equals(bagianHash[2])) return false;
+            String[] daftarParameter = bagianHash[3].split(",");
+            int memoriKb = Integer.parseInt(daftarParameter[0].substring(2));
+            int jumlahPengulangan = Integer.parseInt(daftarParameter[1].substring(2));
+            int tingkatParalel = Integer.parseInt(daftarParameter[2].substring(2));
+            byte[] garam = Base64.getDecoder().decode(bagianHash[4]);
+            byte[] hashPembanding = Base64.getDecoder().decode(bagianHash[5]);
+            byte[] hashHasil = hashArgon2(kataSandi, garam, memoriKb, jumlahPengulangan, tingkatParalel, hashPembanding.length);
+            return MessageDigest.isEqual(hashPembanding, hashHasil);
+        } catch (RuntimeException kesalahan) {
             return false;
         }
     }
 
     // menjalankan proses argon2id untuk menghasilkan nilai hash
-    private byte[] derive(String password, byte[] salt, int memory, int iterations, int parallelism, int length) {
-        Argon2Parameters parameters = new Argon2Parameters.Builder(Argon2Parameters.ARGON2_id)
+    private byte[] hashArgon2(String kataSandi, byte[] garam, int memoriKb, int jumlahPengulangan, int tingkatParalel, int panjangHash) {
+        Argon2Parameters pengaturanArgon2 = new Argon2Parameters.Builder(Argon2Parameters.ARGON2_id)
                 .withVersion(Argon2Parameters.ARGON2_VERSION_13)
-                .withMemoryAsKB(memory)
-                .withIterations(iterations)
-                .withParallelism(parallelism)
-                .withSalt(salt)
+                .withMemoryAsKB(memoriKb)
+                .withIterations(jumlahPengulangan)
+                .withParallelism(tingkatParalel)
+                .withSalt(garam)
                 .build();
-        Argon2BytesGenerator generator = new Argon2BytesGenerator();
-        generator.init(parameters);
-        byte[] output = new byte[length];
-        generator.generateBytes(password.toCharArray(), output);
-        return output;
+        Argon2BytesGenerator pembangkitHash = new Argon2BytesGenerator();
+        pembangkitHash.init(pengaturanArgon2);
+        byte[] hasilHash = new byte[panjangHash];
+        pembangkitHash.generateBytes(kataSandi.toCharArray(), hasilHash);
+        return hasilHash;
     }
 }
