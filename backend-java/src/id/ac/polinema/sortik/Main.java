@@ -13,19 +13,15 @@ import id.ac.polinema.sortik.auth.service.AuthService;
 import id.ac.polinema.sortik.auth.service.PasswordHasher;
 import id.ac.polinema.sortik.catalog.menu.CategoryMenu;
 import id.ac.polinema.sortik.catalog.menu.ProductMenu;
-import id.ac.polinema.sortik.catalog.menu.StoreMenu;
 import id.ac.polinema.sortik.catalog.repository.CategoryRepository;
 import id.ac.polinema.sortik.catalog.repository.FileStorage;
 import id.ac.polinema.sortik.catalog.repository.JdbcCategoryRepository;
 import id.ac.polinema.sortik.catalog.repository.JdbcFileStorage;
 import id.ac.polinema.sortik.catalog.repository.JdbcProductRepository;
-import id.ac.polinema.sortik.catalog.repository.JdbcStoreRepository;
 import id.ac.polinema.sortik.catalog.repository.ProductRepository;
-import id.ac.polinema.sortik.catalog.repository.StoreRepository;
 import id.ac.polinema.sortik.catalog.service.CategoryService;
 import id.ac.polinema.sortik.catalog.service.FileService;
 import id.ac.polinema.sortik.catalog.service.ProductService;
-import id.ac.polinema.sortik.catalog.service.StoreService;
 import id.ac.polinema.sortik.core.ConsoleIO;
 import id.ac.polinema.sortik.core.Database;
 import id.ac.polinema.sortik.core.Env;
@@ -75,18 +71,15 @@ public class Main {
 
             ProductRepository productRepository = new JdbcProductRepository();
             CategoryRepository categoryRepository = new JdbcCategoryRepository();
-            StoreRepository storeRepository = new JdbcStoreRepository();
             FileStorage fileStorage = new JdbcFileStorage();
             FileService fileService = new FileService(fileStorage);
             ProductService productService = new ProductService(productRepository, fileStorage);
             CategoryService categoryService = new CategoryService(categoryRepository);
-            StoreService storeService = new StoreService(storeRepository, fileStorage);
             CartRepository cartRepository = new JdbcCartRepository();;
             CartService cartService = new CartService(cartRepository, productRepository);
 
             menus.add(new ProductMenu(io, productService, categoryService, fileService, session));
             menus.add(new CategoryMenu(io, categoryService, session));
-            menus.add(new StoreMenu(io, storeService, fileService, session));
             menus.add(new CartMenu(io, cartService, productService, session));
 
             new MainMenu(io, menus).run();
