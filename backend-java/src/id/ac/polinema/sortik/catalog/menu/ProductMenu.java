@@ -6,12 +6,10 @@ import id.ac.polinema.sortik.catalog.entity.Product;
 import id.ac.polinema.sortik.catalog.photo.ExternalPhoto;
 import id.ac.polinema.sortik.catalog.photo.PhotoSource;
 import id.ac.polinema.sortik.catalog.service.CategoryService;
-import id.ac.polinema.sortik.catalog.service.FileService;
 import id.ac.polinema.sortik.catalog.service.ProductService;
 import id.ac.polinema.sortik.core.AppException;
 import id.ac.polinema.sortik.core.ConsoleIO;
 import id.ac.polinema.sortik.core.Menu;
-import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,15 +18,13 @@ public class ProductMenu implements Menu {
     private final ConsoleIO io;
     private final ProductService products;
     private final CategoryService categories;
-    private final FileService files;
     private final Session session;
 
     public ProductMenu(ConsoleIO io, ProductService products, CategoryService categories,
-                       FileService files, Session session) {
+                       Session session) {
         this.io = io;
         this.products = products;
         this.categories = categories;
-        this.files = files;
         this.session = session;
     }
 
@@ -43,7 +39,6 @@ public class ProductMenu implements Menu {
         while (running) {
             System.out.println("\n=== KATALOG PRODUK ===");
             System.out.println("1. Lihat produk");
-            System.out.println("2. Unduh foto produk");
             if (canManageCatalog()) {
                 System.out.println("3. Tambah produk");
                 System.out.println("4. Edit produk");
@@ -55,9 +50,6 @@ public class ProductMenu implements Menu {
                 switch (choice) {
                     case 1:
                         listProducts();
-                        break;
-                    case 2:
-                        downloadPhoto();
                         break;
                     case 3:
                         requireCatalogAccess();
@@ -150,19 +142,6 @@ public class ProductMenu implements Menu {
         }
     }
 
-    private void downloadPhoto() {
-        Product product = products.findById(readId());
-        PhotoSource photo = product.getFoto();
-        if (photo == null) {
-            throw new AppException("Produk ini belum memiliki foto.");
-        }
-        if (!photo.bolehDihapus()) {
-            throw new AppException("Foto produk ini menggunakan tautan luar, bukan berkas di database.");
-        }
-        Path saved = files.downloadPhoto(photo.nilaiSimpanan(), session.getUser());
-        System.out.println("Foto disimpan ke " + saved.toAbsolutePath());
-    }
-
     private void printCategories() {
         for (Category category : categories.findAll()) {
             System.out.println(category.getId() + " — " + category.getNama());
@@ -170,7 +149,7 @@ public class ProductMenu implements Menu {
     }
 
     private PhotoSource readPhoto() {
-        System.out.println("Sumber foto: 1. Tautan HTTPS  2. Unggah berkas  0. Tanpa foto");
+        System.out.println("Sumber foto: 1. Tautan HTTPS  0. Tanpa foto");
         int choice = io.readInt("Pilih sumber: ");
         if (choice == 1) {
             try {
@@ -178,9 +157,6 @@ public class ProductMenu implements Menu {
             } catch (IllegalArgumentException e) {
                 throw new AppException(e.getMessage());
             }
-        }
-        if (choice == 2) {
-            return files.uploadPhoto(io.readLine("Path berkas JPG/PNG/WebP: "));
         }
         if (choice == 0) {
             return null;
