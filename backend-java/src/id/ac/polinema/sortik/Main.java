@@ -6,6 +6,8 @@ import id.ac.polinema.sortik.order.repository.JdbcCartRepository;
 import id.ac.polinema.sortik.order.service.CartService;
 import id.ac.polinema.sortik.auth.entity.Session;
 import id.ac.polinema.sortik.auth.menu.AuthMenu;
+import id.ac.polinema.sortik.auth.menu.LoginMenu;
+import id.ac.polinema.sortik.auth.menu.RegisterMenu;
 import id.ac.polinema.sortik.auth.repository.JdbcUserRepository;
 import id.ac.polinema.sortik.auth.repository.UserRepository;
 import id.ac.polinema.sortik.auth.service.Argon2PasswordHasher;
@@ -44,7 +46,10 @@ public class Main {
         PasswordHasher passwordHasher = new Argon2PasswordHasher();
 
         AuthService authService = new AuthService(userRepository, passwordHasher);
-        AuthMenu authMenu = new AuthMenu(io, authService, session);
+        List<Menu> menuAuth = new ArrayList<>();
+        menuAuth.add(new LoginMenu(io, authService, session));
+        menuAuth.add(new RegisterMenu(io, authService, session));
+        AuthMenu authMenu = new AuthMenu(io, session, menuAuth);
 
         // login/daftar
         authMenu.run();
