@@ -43,7 +43,7 @@ public class CategoryMenu implements Menu {
                         break;
                     case 2:
                         requireCatalogAccess();
-                        service.create(io.readLine("Nama kategori: "), io.readLine("Nama ikon Lucide: "));
+                        service.create(io.readLine("Nama kategori: "));
                         System.out.println("Kategori berhasil ditambahkan.");
                         break;
                     case 3:
@@ -68,8 +68,8 @@ public class CategoryMenu implements Menu {
 
     private void list() {
         for (Category category : service.findAll()) {
-            System.out.printf("%s | %s | ikon: %s%n",
-                    category.getId(), category.getNama(), category.getLucide());
+            System.out.printf("%s | %s%n",
+                    category.getId(), category.getNama());
         }
     }
 
@@ -79,9 +79,7 @@ public class CategoryMenu implements Menu {
                 .filter(category -> category.getId().equals(id))
                 .findFirst().orElseThrow(() -> new AppException("Kategori tidak ditemukan."));
         String nama = io.readLine("Nama [" + current.getNama() + "]: ");
-        String icon = io.readLine("Ikon [" + current.getLucide() + "]: ");
-        service.update(id, nama.isEmpty() ? current.getNama() : nama,
-                icon.isEmpty() ? current.getLucide() : icon);
+        service.update(id, nama.isEmpty() ? current.getNama() : nama);
         System.out.println("Kategori berhasil diperbarui.");
     }
 

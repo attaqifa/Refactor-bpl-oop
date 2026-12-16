@@ -1,7 +1,6 @@
 package id.ac.polinema.sortik.catalog.repository;
 
 import id.ac.polinema.sortik.catalog.entity.Product;
-import id.ac.polinema.sortik.catalog.photo.PhotoSource;
 import id.ac.polinema.sortik.core.AppException;
 import id.ac.polinema.sortik.core.Database;
 import java.sql.Connection;
@@ -89,31 +88,10 @@ public class JdbcProductRepository implements ProductRepository {
     }
 
     @Override
-    public Product update(Product product, Integer stokSaatFormDibuka) {
+    public Product update(Product product) {
         try (Connection connection = Database.getConnection()) {
             connection.setAutoCommit(false);
             try {
-                int stokSekarang;
-                try (PreparedStatement statement = connection.prepareStatement(
-                        "SELECT stok FROM produk WHERE id = ? FOR UPDATE")) {
-                    statement.setLong(1, product.getId());
-                    try (ResultSet row = statement.executeQuery()) {
-                        if (!row.next()) {
-                            throw new AppException("Barang tidak ditemukan.");
-                        }
-                        stokSekarang = row.getInt("stok");
-                    }
-                }
-                int stokBaru = stokSaatFormDibuka == null
-                        ? product.getStok()
-                        : stokSekarang + (product.getStok() - stokSaatFormDibuka);
-                if (stokBaru < 0) {
-                    throw new AppException("Stok sudah berubah sejak form dibuka (sekarang "
-                            + stokSekarang + "). Muat ulang lalu coba lagi.");
-                }
-                if (stokBaru > 1_000_000) {
-                    throw new AppException("Stok harus bilangan bulat 0–1000000.");
-                }
                 String sql = "UPDATE produk SET nama = ?, kategori_id = ?, harga = ?, diskon = ?, "
                         + "stok = ?, deskripsi = ? WHERE id = ?";
                 try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -121,10 +99,12 @@ public class JdbcProductRepository implements ProductRepository {
                     statement.setString(2, product.getKategoriId());
                     statement.setInt(3, product.getHarga());
                     statement.setInt(4, product.getDiskon());
-                    statement.setInt(5, stokBaru);
+                    statement.setInt(5, product.getStok());
                     statement.setString(6, product.getDeskripsi());
                     statement.setLong(7, product.getId());
-                    statement.executeUpdate();
+                    if (statement.executeUpdate() == 0) {
+                        throw new AppException("Barang tidak ditemukan.");
+                    }
                 }
                 writePhoto(connection, product.getId(), product.getFoto());
                 Product saved = findById(connection, product.getId())
@@ -172,7 +152,7 @@ public class JdbcProductRepository implements ProductRepository {
             "LEFT JOIN LATERAL (SELECT berkas FROM produk_foto WHERE produk_id = p.id "
             + "ORDER BY utama DESC, urutan, id LIMIT 1) f ON true";
 
-    private void writePhoto(Connection connection, long productId, PhotoSource photo) throws SQLException {
+    private void writePhoto(Connection connection, long productId, String photo) throws SQLException {
         try (PreparedStatement delete = connection.prepareStatement(
                 "DELETE FROM produk_foto WHERE produk_id = ?")) {
             delete.setLong(1, productId);
@@ -184,7 +164,7 @@ public class JdbcProductRepository implements ProductRepository {
         String sql = "INSERT INTO produk_foto (produk_id, berkas, utama, urutan) VALUES (?, ?, true, 0)";
         try (PreparedStatement insert = connection.prepareStatement(sql)) {
             insert.setLong(1, productId);
-            insert.setString(2, photo.nilaiSimpanan());
+            insert.setString(2, photo);
             insert.executeUpdate();
         }
     }

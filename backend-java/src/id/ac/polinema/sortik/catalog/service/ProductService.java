@@ -1,7 +1,6 @@
 package id.ac.polinema.sortik.catalog.service;
 
 import id.ac.polinema.sortik.catalog.entity.Product;
-import id.ac.polinema.sortik.catalog.photo.PhotoSource;
 import id.ac.polinema.sortik.catalog.repository.ProductRepository;
 import id.ac.polinema.sortik.core.AppException;
 import java.util.List;
@@ -23,19 +22,19 @@ public class ProductService {
     }
 
     public Product create(String nama, String kategoriId, int harga, int diskon, int stok,
-                          String deskripsi, PhotoSource foto) {
-        validate(nama, kategoriId, harga, diskon, stok, deskripsi, foto);
+                          String deskripsi, String foto) {
+        validate(nama, kategoriId, harga, diskon, stok, deskripsi);
         return repository.create(new Product(0, nama.trim(), kategoriId.trim(), harga,
                 diskon, stok, null, deskripsi.trim(), foto, 0));
     }
 
     public Product update(long id, String nama, String kategoriId, int harga, int diskon, int stok,
-                          String deskripsi, PhotoSource foto, Integer stokSaatFormDibuka) {
-        validate(nama, kategoriId, harga, diskon, stok, deskripsi, foto);
+                          String deskripsi, String foto) {
+        validate(nama, kategoriId, harga, diskon, stok, deskripsi);
         Product old = findById(id);
         Product updated = new Product(id, nama.trim(), kategoriId.trim(), harga, diskon, stok,
                 old.getRakKode(), deskripsi.trim(), foto, old.getTerjual());
-        return repository.update(updated, stokSaatFormDibuka);
+        return repository.update(updated);
     }
 
     public void delete(long id) {
@@ -44,7 +43,7 @@ public class ProductService {
     }
 
     private void validate(String nama, String kategoriId, int harga, int diskon, int stok,
-                          String deskripsi, PhotoSource foto) {
+                          String deskripsi) {
         if (nama == null || nama.trim().isEmpty() || nama.trim().length() > 150) {
             throw new AppException("Nama barang wajib diisi dan maksimal 150 karakter.");
         }
@@ -62,10 +61,6 @@ public class ProductService {
         }
         if (deskripsi == null || deskripsi.length() > 4000) {
             throw new AppException("Deskripsi terlalu panjang (maksimal 4000 karakter).");
-        }
-        if (foto != null && !foto.bolehDihapus()
-                && foto.nilaiSimpanan().length() > 488) {
-            throw new AppException("Tautan foto terlalu panjang.");
         }
     }
 

@@ -1,7 +1,5 @@
 package id.ac.polinema.sortik.catalog.entity;
 
-import id.ac.polinema.sortik.catalog.photo.PhotoSource;
-import id.ac.polinema.sortik.catalog.photo.PhotoSourceFactory;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
@@ -14,11 +12,11 @@ public class Product {
     private final int stok;
     private final String rakKode;
     private final String deskripsi;
-    private final PhotoSource foto;
+    private final String foto;
     private final int terjual;
 
     public Product(long id, String nama, String kategoriId, int harga, int diskon, int stok,
-                   String rakKode, String deskripsi, PhotoSource foto, int terjual) {
+                   String rakKode, String deskripsi, String foto, int terjual) {
         this.id = id;
         this.nama = nama;
         this.kategoriId = kategoriId;
@@ -41,7 +39,7 @@ public class Product {
                 row.getInt("stok"),
                 row.getString("rak_kode"),
                 row.getString("deskripsi"),
-                PhotoSourceFactory.fromStoredValue(row.getString("foto")),
+                row.getString("foto"),
                 row.getInt("terjual"));
     }
 
@@ -53,7 +51,7 @@ public class Product {
     public int getStok() { return stok; }
     public String getRakKode() { return rakKode; }
     public String getDeskripsi() { return deskripsi; }
-    public PhotoSource getFoto() { return foto; }
+    public String getFoto() { return foto; }
     public int getTerjual() { return terjual; }
 
     public int hargaJual() {

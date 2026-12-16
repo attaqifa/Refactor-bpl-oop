@@ -8,6 +8,6 @@ public interface ProductRepository {
     List<Product> findAll();
     Optional<Product> findById(long id);
     Product create(Product product);
-    Product update(Product product, Integer stokSaatFormDibuka);
+    Product update(Product product);
     void delete(long id);
 }

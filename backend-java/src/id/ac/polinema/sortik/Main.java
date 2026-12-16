@@ -53,32 +53,14 @@ public class Main {
         if (session.sudahMasuk()) {
             List<Menu> menus = new ArrayList<>();
 
-            String peran = session.getUser().peran().toLowerCase();
-
-            switch (peran) {
-                case "pembeli":
-                    // menu
-                    break;
-                case "staff":
-                    // menu
-                    break;
-                case "admin":
-                    // menu
-                    break;
-                default:
-                    System.out.println("Role pengguna tidak dikenali.");
-                    return;
-            }
-
             ProductRepository productRepository = new JdbcProductRepository();
             CategoryRepository categoryRepository = new JdbcCategoryRepository();
             ProductService productService = new ProductService(productRepository);
             CategoryService categoryService = new CategoryService(categoryRepository);
-            CartRepository cartRepository = new JdbcCartRepository();;
+            CartRepository cartRepository = new JdbcCartRepository();
             CartService cartService = new CartService(cartRepository, productRepository);
             OrderRepository orderRepository = new JdbcOrderRepository();
             OrderService orderService = new OrderService(orderRepository, cartRepository, productRepository);
-            OrderMenu orderMenu = new OrderMenu(io, orderService, session);
 
             menus.add(new ProductMenu(io, productService, categoryService, session));
             menus.add(new CategoryMenu(io, categoryService, session));

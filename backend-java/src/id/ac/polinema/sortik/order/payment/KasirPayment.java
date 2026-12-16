@@ -5,10 +5,5 @@ public class KasirPayment implements PaymentMethod {
     public String label() {
         return "Bayar di kasir";
     }
-
-    @Override
-    public boolean butuhBuktiTransfer() {
-        return false;
-    }
     
 }

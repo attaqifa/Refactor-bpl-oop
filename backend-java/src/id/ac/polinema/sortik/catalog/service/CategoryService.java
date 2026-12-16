@@ -17,41 +17,31 @@ public class CategoryService {
         return repository.findAll();
     }
 
-    public void create(String nama, String lucide) {
-        validate(nama, lucide);
+    public void create(String nama) {
+        validate(nama);
         String id = slug(nama);
         if (id.isEmpty()) {
             throw new AppException("Nama kategori harus berisi huruf atau angka.");
         }
-        repository.create(new Category(id, nama.trim(), icon(lucide), 0));
+        repository.create(new Category(id, nama.trim(), 0));
     }
 
-    public void update(String id, String nama, String lucide) {
-        validate(nama, lucide);
+    public void update(String id, String nama) {
+        validate(nama);
         if (repository.findById(id).isEmpty()) {
             throw new AppException("Kategori tidak ditemukan.");
         }
-        repository.update(new Category(id, nama.trim(), icon(lucide), 0));
+        repository.update(new Category(id, nama.trim(), 0));
     }
 
     public void delete(String id) {
-        if (repository.isUsedByProducts(id)) {
-            throw new AppException("Kategori masih dipakai barang — pindahkan dulu barangnya ke kategori lain.");
-        }
         repository.delete(id);
     }
 
-    private void validate(String nama, String lucide) {
+    private void validate(String nama) {
         if (nama == null || nama.trim().isEmpty() || nama.trim().length() > 60) {
             throw new AppException("Nama kategori wajib diisi dan maksimal 60 karakter.");
         }
-        if (lucide != null && lucide.trim().length() > 40) {
-            throw new AppException("Nama ikon terlalu panjang (maksimal 40 karakter).");
-        }
-    }
-
-    private String icon(String value) {
-        return value == null || value.trim().isEmpty() ? "tag" : value.trim();
     }
 
     private String slug(String value) {

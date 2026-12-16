@@ -3,8 +3,6 @@ package id.ac.polinema.sortik.catalog.menu;
 import id.ac.polinema.sortik.auth.entity.Session;
 import id.ac.polinema.sortik.catalog.entity.Category;
 import id.ac.polinema.sortik.catalog.entity.Product;
-import id.ac.polinema.sortik.catalog.photo.ExternalPhoto;
-import id.ac.polinema.sortik.catalog.photo.PhotoSource;
 import id.ac.polinema.sortik.catalog.service.CategoryService;
 import id.ac.polinema.sortik.catalog.service.ProductService;
 import id.ac.polinema.sortik.core.AppException;
@@ -86,7 +84,7 @@ public class ProductMenu implements Menu {
             return;
         }
         for (Product product : rows) {
-            String photo = product.getFoto() == null ? "-" : product.getFoto().url();
+            String photo = product.getFoto() == null ? "-" : product.getFoto();
             System.out.printf("#%d | %s | kategori: %s | harga: %d | harga jual: %d "
                             + "| diskon: %d%% | stok: %d | terjual: %d | rak: %s | foto: %s%n",
                     product.getId(), product.getNama(),
@@ -106,7 +104,7 @@ public class ProductMenu implements Menu {
         int diskon = io.readInt("Diskon (0–100): ");
         int stok = io.readInt("Stok: ");
         String deskripsi = io.readLine("Deskripsi: ");
-        PhotoSource photo = readPhoto();
+        String photo = readPhoto();
         Product created = products.create(nama, kategori, harga, diskon, stok, deskripsi, photo);
         System.out.println("Produk #" + created.getId() + " berhasil ditambahkan.");
     }
@@ -122,14 +120,14 @@ public class ProductMenu implements Menu {
         int stok = readOptionalInt("Stok [" + old.getStok() + "]: ", old.getStok());
         String deskripsi = io.readLine("Deskripsi [" + old.getDeskripsi() + "]: ");
         String photoInput = io.readLine("Foto baru (kosongkan untuk tetap, '-' untuk hapus): ");
-        PhotoSource photo = old.getFoto();
+        String photo = old.getFoto();
         if (photoInput.equals("-")) {
             photo = null;
         } else if (!photoInput.isEmpty()) {
             photo = readPhoto();
         }
         products.update(old.getId(), blankAs(nama, old.getNama()), blankAs(kategori, old.getKategoriId()),
-                harga, diskon, stok, blankAs(deskripsi, old.getDeskripsi()), photo, old.getStok());
+                harga, diskon, stok, blankAs(deskripsi, old.getDeskripsi()), photo);
         System.out.println("Produk berhasil diperbarui.");
     }
 
@@ -148,20 +146,20 @@ public class ProductMenu implements Menu {
         }
     }
 
-    private PhotoSource readPhoto() {
+    private String readPhoto() {
         System.out.println("Sumber foto: 1. Tautan HTTPS  0. Tanpa foto");
         int choice = io.readInt("Pilih sumber: ");
-        if (choice == 1) {
-            try {
-                return new ExternalPhoto(io.readLine("Tautan HTTPS: "));
-            } catch (IllegalArgumentException e) {
-                throw new AppException(e.getMessage());
-            }
-        }
         if (choice == 0) {
             return null;
         }
-        throw new AppException("Pilihan sumber foto tidak tersedia.");
+        if (choice != 1) {
+            throw new AppException("Pilihan sumber foto tidak tersedia.");
+        }
+        String url = io.readLine("Tautan HTTPS: ");
+        if (!url.startsWith("https://") || url.length() > 488 || url.contains(" ")) {
+            throw new AppException("Foto harus menggunakan tautan https:// yang valid.");
+        }
+        return url;
     }
 
     private boolean canManageCatalog() {

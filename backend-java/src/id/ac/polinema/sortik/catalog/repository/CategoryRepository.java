@@ -7,7 +7,6 @@ import java.util.Optional;
 public interface CategoryRepository {
     List<Category> findAll();
     Optional<Category> findById(String id);
-    boolean isUsedByProducts(String id);
     void create(Category category);
     void update(Category category);
     void delete(String id);
