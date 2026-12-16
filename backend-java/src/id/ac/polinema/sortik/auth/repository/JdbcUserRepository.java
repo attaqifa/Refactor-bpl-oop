@@ -55,6 +55,23 @@ public class JdbcUserRepository implements UserRepository {
     }
 
     @Override
+    public boolean ubahSandi(String email, String hashKataSandi) {
+        String perintahSql = "UPDATE pengguna SET sandi_hash=? WHERE lower(email)=lower(?)";
+
+        try (Connection koneksi = Database.getConnection();
+            PreparedStatement pernyataan = koneksi.prepareStatement(perintahSql)) {
+
+            pernyataan.setString(1, hashKataSandi);
+            pernyataan.setString(2, email);
+
+            return pernyataan.executeUpdate() > 0;
+
+        } catch (SQLException kesalahanSql) {
+            throw pesanDatabase(kesalahanSql);
+        }
+    }
+
+    @Override
     public boolean terkunci(String kunciLogin){
         String perintahSql = "SELECT sampai FROM login_gagal WHERE kunci=? AND sampai > now()";
         try (Connection koneksi = Database.getConnection(); PreparedStatement pernyataan = koneksi.prepareStatement(perintahSql)) {

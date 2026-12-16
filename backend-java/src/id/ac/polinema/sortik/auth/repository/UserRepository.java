@@ -9,7 +9,8 @@ public interface UserRepository {
     Optional<String> ambilStatus(String email);
     
     User simpanPembeli(String nama, String email, String hashKataSandi);
-    
+
+    boolean ubahSandi(String email, String hashKataSandi);
     boolean terkunci(String kunciLogin);
     int catatGagal(String kunciLogin);
     void hapusGagal(String kunciLogin);
