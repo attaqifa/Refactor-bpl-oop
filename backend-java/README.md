@@ -28,8 +28,6 @@ Folder tambahan untuk hierarki/interface (bahan nilai OOP):
 
 | Folder | Isinya |
 |---|---|
-| `auth/mail/` | `MailSender`, `LogMailSender`, `FileMailSender` |
-| `catalog/file/` | `StoredFile`, `FotoProduk`, `BuktiTransfer` |
 | `catalog/photo/` | `PhotoSource`, `UploadedPhoto`, `ExternalPhoto` |
 | `order/payment/` | `PaymentMethod`, `TransferPayment`, `KasirPayment` |
 | `order/delivery/` | `DeliveryMethod`, `AmbilDiToko`, `AntarKeAlamat` |

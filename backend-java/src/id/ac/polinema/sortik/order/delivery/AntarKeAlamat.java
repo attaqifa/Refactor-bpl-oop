@@ -1,0 +1,18 @@
+package id.ac.polinema.sortik.order.delivery;
+
+public class AntarKeAlamat extends DeliveryMethod {
+    @Override
+    public int hitungOngkir(int ongkirToko) {
+        return ongkirToko;
+    }
+    @Override
+    public void validasiAlamat(String alamat) {
+        if (alamat == null || alamat.isBlank()) {
+            throw new IllegalArgumentException("Alamat tidak boleh kosong.");
+        }
+    }
+    @Override 
+    public String kode() {
+        return "antar";
+    }
+}

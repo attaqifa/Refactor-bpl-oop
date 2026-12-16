@@ -27,9 +27,9 @@ FASE 0  Persiapan bersama (1-2 hari)
 FASE 1  Semua jalan BERSAMAAN, pakai stub
         Bebe   B1 → B8   (auth)
         Arthur A1 → A5   (katalog)
-        Fadhil F1 → F9   (transaksi)
+        Fadhil F1 → F6   (transaksi)
         Hapidz H1 → H8   (laporan)
-        Titik temu: TT1 (login jadi), TT2 (produk jadi), TT3 (berkas jadi)
+        Titik temu: TT1 (login jadi), TT2 (produk jadi)
         ─────────────────────────────────────────────────────────────
 FASE 2  Gabung → uji alur demo → bersih-bersih → diagram → latihan demo
 ```
@@ -79,8 +79,7 @@ Commit setiap selesai 1 langkah. Jangan menumpuk.
 | B3 | `AuthService.login()` (Argon2 Bouncy Castle) + `AuthMenu`; `Main` minta login dulu sebelum `MainMenu` | 3 akun seed (pembeli, staff, admin) bisa login 📤 🔔 **TT1** | besar |
 | B4 | Daftar akun baru | akun baru bisa login | kecil |
 | B5 | Batas salah login 5x (tabel `login_gagal`) | salah 5x → terkunci 📤 | sedang |
-| B6 | `MailSender` + `LogMailSender`, `FileMailSender` ⭐ interface | dua-duanya bisa "mengirim" pesan | kecil |
-| B7 | `PasswordResetService` + menu lupa sandi | token tercetak, sandi bisa diganti 📤 | sedang |
+| ~~B6, B7~~ | dipangkas (mail sender, lupa sandi) | - | - |
 | B8 | `UserMenu` (admin): lihat, ubah peran, hapus pengguna | hanya admin yang bisa membuka 📤 | sedang |
 
 ---
@@ -91,9 +90,8 @@ Commit setiap selesai 1 langkah. Jangan menumpuk.
 |---|---|---|---|
 | A1 | `Category`, lengkapi `Product` (`hargaJual()`), `JdbcProductRepository`, `JdbcCategoryRepository` | daftar produk seed tampil | sedang |
 | A2 | `ProductService` + `ProductMenu` (lihat, tambah, edit dengan `stokLama`, hapus) + `CategoryMenu` | CRUD produk & kategori jalan 📤 🔔 **TT2** | besar |
-| A3 | `Store` + `StoreRepository` + `StoreMenu` (ubah ongkir, tampilkan rekening) | ongkir bisa diubah 📤 | kecil |
-| A4 | `StoredFile` + `FotoProduk`, `BuktiTransfer` + `FileService` (simpan ke tabel `berkas`, ambil ke folder `unduhan/`) ⭐ hierarki | berkas bisa disimpan & diunduh 🔔 **TT3** | sedang |
-| A5 | `PhotoSource` + `UploadedPhoto`, `ExternalPhoto`; 1 foto per produk di `ProductMenu` ⭐ interface | foto unggahan & tautan sama-sama bisa 📤 | sedang |
+| ~~A3, A4~~ | dipangkas (menu toko & rekening, upload berkas) | - | - |
+| A5 | `PhotoSource` + `UploadedPhoto`, `ExternalPhoto` ⭐ interface; 1 foto tautan per produk di `ProductMenu` | foto tautan bisa 📤 | kecil |
 
 ---
 
@@ -103,13 +101,11 @@ Commit setiap selesai 1 langkah. Jangan menumpuk.
 |---|---|---|---|
 | F1 | `StubProductRepository` + `StubUser` (sambil menunggu TT1 & TT2) | stub mengembalikan data palsu | kecil |
 | F2 | `CartItem`, `CartRepository` + `JdbcCartRepository`, `CartService`, `CartMenu` | tambah/ubah/hapus isi keranjang 📤 | sedang |
-| F3 | `PaymentMethod` + `TransferPayment`, `KasirPayment` ⭐ interface | `butuhBuktiTransfer()` benar | kecil |
+| F3 | `PaymentMethod` + `TransferPayment`, `KasirPayment` ⭐ interface | `label()` benar | kecil |
 | F4 | `DeliveryMethod` + `AmbilDiToko`, `AntarKeAlamat` ⭐ hierarki | `hitungOngkir()` benar | kecil |
-| F5 | `Order`, `OrderItem`, `OrderRepository` + `JdbcOrderRepository`, `OrderService.checkout()` (1 transaksi, `FOR UPDATE`) | checkout ambil & antar, stok berkurang 📤 | **besar** |
-| F6 | `OrderMenu`: lihat pesanan (`user.bolehLihatSemuaPesanan()`), konfirmasi bayar, maju status, batal | status sampai Selesai, batal jalan 📤 | besar |
-| F7 | `batalKedaluwarsa()` dipanggil saat mulai & saat buka menu pesanan | pesanan lama otomatis batal | kecil |
-| F8 | ⏸ tunggu **TT3** → unggah bukti transfer lewat `FileService` | bukti tersimpan, staff bisa unduh 📤 | sedang |
-| F9 | *Opsional:* tes rebutan stok (2 thread checkout bersamaan) | stok tidak minus | sedang |
+| F5 | `Order`, `OrderItem`, `OrderRepository` + `JdbcOrderRepository`, `OrderService.checkout()` (1 transaksi DB) | checkout ambil & antar, stok berkurang 📤 | **besar** |
+| F6 | `OrderMenu`: lihat pesanan (`user.bolehLihatSemuaPesanan()`), konfirmasi bayar, maju status | status sampai Selesai 📤 | besar |
+| ~~F7, F8, F9~~ | dipangkas (batal otomatis, upload bukti, tes rebutan stok) | - | - |
 
 ---
 
@@ -134,7 +130,6 @@ Commit setiap selesai 1 langkah. Jangan menumpuk.
 |---|---|---|---|
 | **TT1** | Bebe selesai B3 (login jadi) | `git merge main`, hapus `StubUser`, pakai `Session` asli | Arthur, Fadhil, Hapidz |
 | **TT2** | Arthur selesai A2 (produk jadi) | ganti `StubProductRepository` → `JdbcProductRepository` di `Main.java` | Fadhil |
-| **TT3** | Arthur selesai A4 (`FileService` jadi) | mulai F8 (unggah bukti) | Fadhil |
 
 > Kalau titik temu terlambat, **jangan berhenti**: lanjutkan langkah berikutnya yang tidak bergantung, tetap pakai stub.
 > `Main.java` diubah semua orang, jadi cukup **tambah baris**, jangan merapikan baris milik teman (mengurangi conflict).
@@ -154,7 +149,7 @@ Kerjakan urut:
 | 2.5 | Perbaiki bug dari 2.4 (pemilik modul yang memperbaiki) | pemilik modul | 2.4 diulang, lolos |
 | 2.6 | **Pindahkan dulu** `backend/db/` (skema, migrasi, seed) ke `db/`, lalu hapus folder `backend/` dan `public/` lama. Perbarui path di README root | 1 orang, lewat PR | repo hanya berisi Java + `db/` + docs |
 | 2.7 | Class diagram kelompok + dokumen individu (maks 2 halaman) | semua | file PNG/PDF ada |
-| 2.8 | Latihan demo OCP: `FakeMailSender`, `QrisPayment`, `HtmlPrintExporter`, sumber foto baru | masing-masing | bisa menambah class baru < 5 menit |
+| 2.8 | Latihan demo OCP: `QrisPayment`, `HtmlPrintExporter`, sumber foto baru | masing-masing | bisa menambah class baru < 5 menit |
 | 2.9 | Latihan tanya jawab: saling tanya "kenapa class ini begini?" | semua | bisa menjawab tanpa lihat catatan |
 
 ---

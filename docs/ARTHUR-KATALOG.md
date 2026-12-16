@@ -1,5 +1,8 @@
 # Modul Katalog — Arthur
 
+> **Catatan:** upload foto, `FileService`/`StoredFile`/`BuktiTransfer`, serta menu toko dan rekening sudah dipangkas.
+> Bagian di bawah yang menyebutnya sudah tidak berlaku. Daftar lengkap: [Fitur yang Dibuang](02-PEMBAGIAN-TUGAS.md#fitur-yang-dibuang).
+
 ## Cakupan
 
 Modul Java terminal ini menangani produk, kategori, foto utama produk, serta informasi

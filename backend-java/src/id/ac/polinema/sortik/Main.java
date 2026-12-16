@@ -24,6 +24,10 @@ import id.ac.polinema.sortik.core.Database;
 import id.ac.polinema.sortik.core.Env;
 import id.ac.polinema.sortik.core.Menu;
 import id.ac.polinema.sortik.core.MainMenu;
+import id.ac.polinema.sortik.order.menu.OrderMenu;
+import id.ac.polinema.sortik.order.repository.JdbcOrderRepository;
+import id.ac.polinema.sortik.order.repository.OrderRepository;
+import id.ac.polinema.sortik.order.service.OrderService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -72,10 +76,15 @@ public class Main {
             CategoryService categoryService = new CategoryService(categoryRepository);
             CartRepository cartRepository = new JdbcCartRepository();;
             CartService cartService = new CartService(cartRepository, productRepository);
+            OrderRepository orderRepository = new JdbcOrderRepository();
+            OrderService orderService = new OrderService(orderRepository, cartRepository, productRepository);
+            OrderMenu orderMenu = new OrderMenu(io, orderService, session);
 
             menus.add(new ProductMenu(io, productService, categoryService, session));
             menus.add(new CategoryMenu(io, categoryService, session));
             menus.add(new CartMenu(io, cartService, productService, session));
+            menus.add(new OrderMenu(io, orderService, session));
+            
 
             new MainMenu(io, menus).run();
         }

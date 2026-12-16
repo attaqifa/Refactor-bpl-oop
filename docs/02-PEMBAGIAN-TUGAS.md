@@ -61,6 +61,23 @@ Fitur yang tidak ada di alur ini dan tidak dibutuhkan untuk syarat OOP **dibuang
 | Grafik 6 bulan | Diganti tabel teks per bulan |
 | Banyak foto per produk | Cukup 1 foto (foto utama) |
 
+### Dipangkas belakangan (jangan dibuat lagi)
+
+| Fitur | Modul | Alasan |
+|---|---|---|
+| GUI Swing | Auth | Cukup terminal |
+| `MailSender` palsu (`LogMailSender`, `FileMailSender`) | Auth | Tidak dipakai di alur demo |
+| Lupa kata sandi | Auth | Tidak dipakai di alur demo |
+| Menu toko dan rekening | Katalog | Tidak dipakai di alur demo |
+| Upload foto produk | Katalog | Foto cukup pakai tautan |
+| Upload bukti transfer (`FileService`, `StoredFile`) | Katalog, Transaksi | Staff cukup konfirmasi bayar |
+| Batal pesanan manual | Transaksi | Tidak ada di alur demo |
+| Batal otomatis 2 hari | Transaksi | Rumit, tidak kelihatan saat demo |
+| Maksimal 3 pesanan belum bayar | Transaksi | Aturan tambahan saja |
+| Penguncian `FOR UPDATE` di checkout | Transaksi | Untuk checkout bersamaan, demo cukup 1 orang. Transaksi DB tetap dipakai |
+
+Bagian lain di file ini yang masih menyebut fitur di atas: tabel ini yang berlaku.
+
 ---
 
 ## Interface Penghubung (disepakati di Fase 0)
@@ -72,7 +89,6 @@ Ditulis **duluan oleh pemiliknya** (isi method saja), supaya teman bisa langsung
 | `User` (abstract) + `Session` | Bebe | semua modul |
 | `Product` (entity) + `ProductRepository` (interface) | Arthur | Fadhil |
 
-`FileService` milik Arthur juga dipakai Fadhil (bukti transfer), tapi tidak perlu di Fase 0: Fadhil mengerjakan unggah bukti **paling akhir**, saat `FileService` sudah jadi.
 Hapidz **tidak menunggu siapa pun**: laporan membaca tabel `pesanan` langsung lewat `JdbcFinanceRepository` miliknya sendiri, dan data contohnya sudah ada di `seed.sql`.
 
 > 💡 **Stub** = class pura-pura yang mengimplementasikan interface, isinya data palsu (misalnya `StubProductRepository implements ProductRepository`, simpan di package `stub` modulmu, isinya `ArrayList`/`LinkedHashMap` seperti `InMemoryAccountRepository` di Pertemuan 11).
@@ -82,8 +98,8 @@ Hapidz **tidak menunggu siapa pun**: laporan membaca tabel `pesanan` langsung le
 
 ## 👤 Bebe: Pengguna & Autentikasi
 
-**Fitur yang dibuat:** login, daftar, keluar, `Session`, batas salah login 5x, lupa sandi (token dicetak, tanpa email sungguhan), kelola pengguna oleh admin (lihat, ubah peran, hapus).
-*Contekan:* `backend/src/auth.php`, `backend/src/password-reset.php`, bagian pengguna di `backend/src/api/kelola.php`.
+**Fitur yang dibuat:** login, daftar, keluar, `Session`, batas salah login 5x, kelola pengguna oleh admin (lihat, ubah peran, hapus).
+*Contekan:* `backend/src/auth.php`, bagian pengguna di `backend/src/api/kelola.php`.
 
 **Class yang dibuat:**
 - `User` (abstract), turunannya `Pembeli`, `Staff`, `Admin` ⭐ *hierarki*
@@ -91,9 +107,7 @@ Hapidz **tidak menunggu siapa pun**: laporan membaca tabel `pesanan` langsung le
 - `Session`: pengguna yang sedang login
 - `UserRepository` (interface) + `JdbcUserRepository`: semua SQL tabel `pengguna` dan `login_gagal`
 - `AuthService`: login, daftar, batas percobaan
-- `PasswordResetService`: lupa sandi
-- `MailSender` (interface), implementasinya `LogMailSender` (cetak ke terminal) dan `FileMailSender` (tulis ke berkas `email/`) ⭐ *interface*
-- `AuthMenu` (login/daftar/lupa sandi), `UserMenu` (kelola pengguna)
+- `AuthMenu` (login/daftar), `UserMenu` (kelola pengguna)
 
 **Ide utamanya:**
 Jangan menulis `if (role.equals("pembeli"))` di mana-mana. Setiap peran jadi class turunan `User` yang menjawab sendiri:
@@ -104,36 +118,30 @@ user.bolehKelolaPengguna();      // hanya Admin: true
 Method di `User`: `bolehLihatSemuaPesanan()`, `bolehKelolaToko()`, `bolehKelolaPengguna()`, `label()`.
 `UserFactory.fromRow(rs)` adalah **satu-satunya** tempat `switch (role)`, karena tugasnya memang memilih objek yang dibuat.
 
-**DIP:** `PasswordResetService(UserRepository repo, MailSender mailer)`
-
-**Demo OCP:** tambah class `FakeMailSender` baru tanpa mengubah `PasswordResetService`.
-
 **⚠ Hati-hati:**
 - `User` dan `Session` dipakai semua modul, jadi **tulis kerangkanya paling awal** (Fase 0).
 - Sandi di database berbentuk hash Argon2id. Pakai Argon2 dari Bouncy Castle (`bcprov-jdk18on.jar`) supaya akun yang sudah ada tetap bisa login.
 - Tidak ada cookie. Pengguna yang login disimpan di objek `Session` selama program berjalan.
 
-**Tes (jalankan di terminal):** login 3 peran, daftar akun baru, salah password 5x (harus terkunci), lupa sandi (token tercetak, sandi bisa diganti), admin ubah peran/hapus pengguna.
+**Tes (jalankan di terminal):** login 3 peran, daftar akun baru, salah password 5x (harus terkunci), admin ubah peran/hapus pengguna.
 
 ---
 
 ## 👤 Fadhil: Transaksi
 
-**Fitur yang dibuat:** keranjang, checkout, konfirmasi bayar, ubah status, batal, unggah bukti transfer, batal otomatis (`batalKedaluwarsa()` dipanggil saat aplikasi mulai dan setiap menu pesanan dibuka).
-*Contekan:* `backend/src/api/pesanan.php`, `backend/src/api/keranjang.php`, `backend/cron/batal_kedaluwarsa.php`.
+**Fitur yang dibuat:** keranjang, checkout, lihat pesanan, konfirmasi bayar, ubah status.
+*Contekan:* `backend/src/api/pesanan.php`, `backend/src/api/keranjang.php`.
 
 **Class yang dibuat:**
 - `Order`, `OrderItem`, `CartItem`: entity
 - `OrderRepository`, `CartRepository` (interface) + `JdbcOrderRepository`, `JdbcCartRepository`: semua SQL pesanan & keranjang
-- `OrderService`: checkout, bayar, maju status, batal, batal otomatis
+- `OrderService`: checkout, bayar, maju status
 - `CartService`
 - `PaymentMethod` (interface), implementasinya `TransferPayment` dan `KasirPayment` ⭐ *interface*
 - `DeliveryMethod` (abstract), turunannya `AmbilDiToko` dan `AntarKeAlamat` ⭐ *hierarki*
 - `OrderMenu`, `CartMenu`
-- Unggah bukti transfer: pengguna mengetik lokasi berkas, lalu disimpan lewat `FileService` milik Arthur
 
 **Ide utamanya:**
-- Boleh unggah bukti atau tidak? Tanya objeknya: `payment.butuhBuktiTransfer()` (Transfer: `true`, Kasir: `false`)
 - Berapa ongkirnya? `delivery.hitungOngkir(ongkirToko)` (Ambil di toko: 0, Antar: ongkir toko)
 - `DeliveryMethod` punya `hitungOngkir(int ongkirToko)` dan `validasiAlamat(String alamat)` (Antar: alamat wajib diisi)
 - `PaymentMethod` punya `nama()`, `butuhBuktiTransfer()`, `label()`
@@ -143,45 +151,39 @@ Method di `User`: `bolehLihatSemuaPesanan()`, `bolehKelolaToko()`, `bolehKelolaP
 **Demo OCP:** tambah `QrisPayment` dan daftarkan di `Main.java` tanpa mengubah `OrderService`. Karena kolom `bayar` hanya menerima 2 nilai, demonya memakai `StubOrderRepository` (tidak disimpan ke database).
 
 **⚠ Hati-hati (modul paling sulit):**
-- **Jangan ubah urutan penguncian data** (`FOR UPDATE`): pengguna → keranjang → produk urut id. Ini yang mencegah stok minus kalau 2 orang checkout bersamaan.
 - Satu checkout = satu transaksi DB, walaupun memakai beberapa repository. Di JDBC artinya semua repository harus memakai **`Connection` yang sama** (`setAutoCommit(false)` → `commit()`/`rollback()`).
 - Butuh data produk dari Arthur. Pakai **stub `ProductRepository`** dulu.
-- Aturan yang harus tetap sama: status hanya maju 1 tahap, harus lunas dulu, maksimal 3 pesanan belum bayar, batal otomatis setelah 2 hari.
+- Aturan yang harus tetap sama: status hanya maju 1 tahap, harus lunas dulu.
 
-**Tes:** tambah keranjang, checkout ambil & antar, unggah bukti, staff konfirmasi bayar, ubah status sampai Selesai, batal oleh pembeli/toko.
-*Opsional kalau sempat:* tes rebutan stok (2 thread memanggil `checkout` bersamaan, stok tidak boleh minus).
+**Tes:** tambah keranjang, checkout ambil & antar, staff konfirmasi bayar, ubah status sampai Selesai.
 
 ---
 
 ## 👤 Arthur: Data Master (Katalog)
 
-**Fitur yang dibuat:** produk, kategori, 1 foto per produk (unggahan atau tautan), simpan berkas ke database & ambil ke folder `unduhan/`, pengaturan toko (ongkir + tampilkan rekening).
-*Contekan:* bagian produk/kategori/foto/toko di `backend/src/api/kelola.php`, serta `katalog.php`, `berkas.php`, `toko.php`.
+**Fitur yang dibuat:** produk, kategori, 1 foto per produk (tautan).
+*Contekan:* bagian produk/kategori/foto di `backend/src/api/kelola.php`, serta `katalog.php`.
 
 **Class yang dibuat:**
-- `Product`, `Category`, `Store`: entity
-- `ProductRepository`, `CategoryRepository`, `StoreRepository` (interface) + implementasi `Jdbc...`-nya
-- `ProductService`, `FileService`
-- `StoredFile` (abstract), turunannya `FotoProduk` dan `BuktiTransfer` ⭐ *hierarki*
+- `Product`, `Category`: entity
+- `ProductRepository`, `CategoryRepository` (interface) + implementasi `Jdbc...`-nya
+- `ProductService`
 - `PhotoSource` (interface), implementasinya `UploadedPhoto` dan `ExternalPhoto` ⭐ *interface*
-- `ProductMenu`, `CategoryMenu`, `StoreMenu`
+- `ProductMenu`, `CategoryMenu`
 
 **Ide utamanya:**
-- Siapa boleh melihat berkas? `file.bolehDilihat(user)`. Foto: semua boleh. Bukti transfer: hanya pemilik/staff/admin.
-- Foto unggahan atau tautan luar? `photo.url()` dan `photo.bolehDihapus()` menjawab sendiri, tanpa cek teks alamat.
 - Harga jual dihitung di `product.hargaJual()`.
-- Berkas disimpan di tabel `berkas` (kolom BYTEA), di JDBC pakai `setBytes()` / `getBytes()`.
 
-**DIP:** `ProductService(ProductRepository repo, FileStorage storage)`
+**DIP:** `ProductService` menerima repository lewat constructor.
 
-**Demo OCP:** tambah jenis sumber foto atau jenis berkas baru tanpa mengubah `FileService`.
+**Demo OCP:** tambah jenis sumber foto baru.
 
 **⚠ Hati-hati:**
 - Fadhil butuh `Product` + `ProductRepository` darimu, jadi **buat interface-nya duluan** (Fase 0).
 - Logika `stokLama` di edit produk jangan sampai hilang (yang diterapkan hanya selisih stoknya).
 - Kolom `rak_kode` di produk cukup ditampilkan apa adanya, tidak perlu diedit.
 
-**Tes:** tambah/edit/hapus produk dengan foto unggahan & tautan, tambah/hapus kategori, unduh foto ke `unduhan/`, ubah ongkir toko.
+**Tes:** tambah/edit/hapus produk dengan foto tautan, tambah/hapus kategori.
 
 ---
 

@@ -71,9 +71,7 @@ Bouncy Castle tetap dipakai karena sandi di database sudah berbentuk Argon2id; k
       }
   }
   ```
-- **Berkas (foto produk, bukti transfer)**: pengguna mengetik lokasi berkas di komputernya, program membaca
-  isinya dengan `Files.readAllBytes(path)` lalu menyimpannya ke kolom BYTEA lewat `setBytes()`.
-  Untuk melihat berkas, program menyimpannya ke folder `unduhan/`.
+- **Foto produk** disimpan sebagai tautan saja. Tidak ada upload berkas.
 
 ---
 
@@ -104,7 +102,7 @@ Aturan menulis kode:
 | Galat aturan bisnis → pesan jelas ke pengguna; galat tak terduga → `"Terjadi kesalahan."` (detail tidak dibocorkan) | `MainMenu` menangkap `AppException` dan `Exception` |
 | Sandi tersimpan sebagai hash Argon2id, verifikasi pakai Bouncy Castle | Modul Pengguna |
 | Batas salah login 5x → terkunci (tabel `login_gagal`) | Modul Pengguna |
-| Status pesanan hanya maju 1 tahap, harus lunas dulu, maksimal 3 pesanan belum bayar, batal otomatis setelah 2 hari | Modul Transaksi |
+| Status pesanan hanya maju 1 tahap, harus lunas dulu | Modul Transaksi |
 | Hak akses: pembeli hanya melihat pesanannya, staff/admin lebih luas | `User.bolehXxx()` |
 
 ---
