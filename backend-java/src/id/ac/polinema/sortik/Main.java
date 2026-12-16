@@ -3,6 +3,9 @@ package id.ac.polinema.sortik;
 import id.ac.polinema.sortik.auth.entity.Session;
 import id.ac.polinema.sortik.auth.mail.LogMailSender;
 import id.ac.polinema.sortik.auth.menu.AuthMenu;
+import id.ac.polinema.sortik.auth.menu.LoginMenu;
+import id.ac.polinema.sortik.auth.menu.RegisterMenu;
+import id.ac.polinema.sortik.auth.menu.ResetPasswordMenu;
 import id.ac.polinema.sortik.auth.repository.JdbcUserRepository;
 import id.ac.polinema.sortik.auth.repository.UserRepository;
 import id.ac.polinema.sortik.auth.service.Argon2PasswordHasher;
@@ -31,9 +34,13 @@ public class Main {
 
         AuthService authService = new AuthService(userRepository, passwordHasher);
         PasswordResetService resetService = new PasswordResetService(userRepository, new LogMailSender(), passwordHasher);
-        AuthMenu authMenu = new AuthMenu(io, authService, resetService, session);
 
-        // login/daftar
+        List<Menu> menuAuth = new ArrayList<>();
+        menuAuth.add(new LoginMenu(io, authService, session));
+        menuAuth.add(new RegisterMenu(io, authService, session));
+        menuAuth.add(new ResetPasswordMenu(io, resetService));
+
+        AuthMenu authMenu = new AuthMenu(io, session, menuAuth);
         authMenu.run();
 
         // klo udh, masuk ke menu utama
@@ -56,8 +63,27 @@ public class Main {
                     System.out.println("Role pengguna tidak dikenali.");
                     return;
             }
+<<<<<<< Updated upstream
         // Setiap anggota menambahkan menunya di sini:
         //menus.add(new CatalogMenu(io));
+=======
+
+            ProductRepository productRepository = new JdbcProductRepository();
+            CategoryRepository categoryRepository = new JdbcCategoryRepository();
+            StoreRepository storeRepository = new JdbcStoreRepository();
+            FileStorage fileStorage = new JdbcFileStorage();
+            FileService fileService = new FileService(fileStorage);
+            ProductService productService = new ProductService(productRepository, fileStorage);
+            CategoryService categoryService = new CategoryService(categoryRepository);
+            StoreService storeService = new StoreService(storeRepository, fileStorage);
+            CartRepository cartRepository = new JdbcCartRepository();
+            CartService cartService = new CartService(cartRepository, productRepository);
+
+            menus.add(new ProductMenu(io, productService, categoryService, fileService, session));
+            menus.add(new CategoryMenu(io, categoryService, session));
+            menus.add(new StoreMenu(io, storeService, fileService, session));
+            menus.add(new CartMenu(io, cartService, productService, session));
+>>>>>>> Stashed changes
 
             new MainMenu(io, menus).run();
         }
