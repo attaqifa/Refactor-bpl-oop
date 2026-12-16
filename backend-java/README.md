@@ -9,7 +9,7 @@ backend-java/
     Main.java                titik mulai: membuat semua objek dan menyambungkannya, lalu membuka MainMenu
     core/                    dipakai semua modul: Database, Env, AppException, ConsoleIO, Menu
     auth/      (Bebe)        login & pengguna
-    catalog/   (Arthur)      produk, kategori, foto, toko
+    catalog/   (Arthur)      produk, kategori, foto
     order/     (Fadhil)      keranjang & pesanan
     report/    (Hapidz)      pengeluaran & laporan
 ```
@@ -43,14 +43,11 @@ package id.ac.polinema.sortik.order.service;
 
 ## Modul Katalog (Arthur)
 
-Setelah login, menu katalog menyediakan lihat/tambah/edit/hapus produk, unduh foto unggahan,
-kelola kategori, dan lihat informasi toko/rekening. Pengubahan toko hanya untuk admin;
-produk dan kategori hanya dapat dikelola staff/admin.
+Setelah login, menu katalog menyediakan lihat/tambah/edit/hapus produk dan kelola kategori.
+Produk dan kategori hanya dapat dikelola staff/admin.
 
-Produk menyimpan satu foto utama. Foto dapat berupa tautan HTTPS atau berkas JPG, PNG,
-dan WebP maksimal 2 MB. Unggahan disimpan sebagai BYTEA di tabel `berkas`, bukan di disk;
-unduhan disimpan ke `unduhan/`. Saat mengedit produk, perubahan stok diterapkan sebagai
-selisih dari stok saat form dibuka supaya checkout yang bersamaan tidak tertimpa.
+Produk menyimpan satu foto utama berupa tautan HTTPS. Saat mengedit produk, perubahan stok
+diterapkan sebagai selisih dari stok saat form dibuka supaya checkout yang bersamaan tidak tertimpa.
 Kolom `rak_kode` hanya ditampilkan, tidak diedit.
 
 Rancangan dan alasan pemisahan class: [docs/ARTHUR-KATALOG](../docs/ARTHUR-KATALOG.md).
