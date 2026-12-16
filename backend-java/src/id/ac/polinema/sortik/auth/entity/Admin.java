@@ -10,17 +10,6 @@ public class Admin extends User {
         return true;
     }
 
-    @Override
-    public boolean bolehKelolaToko(){
-        return true;
-
-    }
-
-    @Override 
-    public boolean bolehKelolaPengguna(){
-        return true;
-    }
-
     @Override 
     public String label(){
         return "Admin";

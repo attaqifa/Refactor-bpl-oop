@@ -28,7 +28,5 @@ public abstract class User {
     }
 
     public abstract boolean bolehLihatSemuaPesanan();
-    public abstract boolean bolehKelolaToko();
-    public abstract boolean bolehKelolaPengguna();
     public abstract String label();
 }

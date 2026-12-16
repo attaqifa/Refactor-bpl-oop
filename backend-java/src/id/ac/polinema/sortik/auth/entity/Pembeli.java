@@ -11,16 +11,6 @@ public class Pembeli extends User {
     }
 
     @Override 
-    public boolean bolehKelolaToko(){
-        return false;
-    }
-
-    @Override 
-    public boolean bolehKelolaPengguna(){
-        return false;
-    }
-
-    @Override 
     public String label(){
         return "Pembeli";
     }

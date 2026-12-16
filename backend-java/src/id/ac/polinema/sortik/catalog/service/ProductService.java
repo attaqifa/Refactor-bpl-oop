@@ -1,0 +1,67 @@
+package id.ac.polinema.sortik.catalog.service;
+
+import id.ac.polinema.sortik.catalog.entity.Product;
+import id.ac.polinema.sortik.catalog.repository.ProductRepository;
+import id.ac.polinema.sortik.core.AppException;
+import java.util.List;
+
+public class ProductService {
+    private final ProductRepository repository;
+
+    public ProductService(ProductRepository repository) {
+        this.repository = repository;
+    }
+
+    public List<Product> findAll() {
+        return repository.findAll();
+    }
+
+    public Product findById(long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new AppException("Barang tidak ditemukan."));
+    }
+
+    public Product create(String nama, String kategoriId, int harga, int diskon, int stok,
+                          String deskripsi, String foto) {
+        validate(nama, kategoriId, harga, diskon, stok, deskripsi);
+        return repository.create(new Product(0, nama.trim(), kategoriId.trim(), harga,
+                diskon, stok, null, deskripsi.trim(), foto, 0));
+    }
+
+    public Product update(long id, String nama, String kategoriId, int harga, int diskon, int stok,
+                          String deskripsi, String foto) {
+        validate(nama, kategoriId, harga, diskon, stok, deskripsi);
+        Product old = findById(id);
+        Product updated = new Product(id, nama.trim(), kategoriId.trim(), harga, diskon, stok,
+                old.getRakKode(), deskripsi.trim(), foto, old.getTerjual());
+        return repository.update(updated);
+    }
+
+    public void delete(long id) {
+        findById(id);
+        repository.delete(id);
+    }
+
+    private void validate(String nama, String kategoriId, int harga, int diskon, int stok,
+                          String deskripsi) {
+        if (nama == null || nama.trim().isEmpty() || nama.trim().length() > 150) {
+            throw new AppException("Nama barang wajib diisi dan maksimal 150 karakter.");
+        }
+        if (kategoriId == null || kategoriId.trim().isEmpty()) {
+            throw new AppException("Pilih kategori yang valid.");
+        }
+        if (harga < 0 || harga > 2_000_000_000) {
+            throw new AppException("Harga harus bilangan bulat 0–2000000000.");
+        }
+        if (diskon < 0 || diskon > 100) {
+            throw new AppException("Diskon harus bilangan bulat 0–100.");
+        }
+        if (stok < 0 || stok > 1_000_000) {
+            throw new AppException("Stok harus bilangan bulat 0–1000000.");
+        }
+        if (deskripsi == null || deskripsi.length() > 4000) {
+            throw new AppException("Deskripsi terlalu panjang (maksimal 4000 karakter).");
+        }
+    }
+
+}

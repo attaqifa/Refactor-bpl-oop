@@ -9,14 +9,6 @@ public class Staff extends User {
         return true;
     }
     
-    @Override public boolean bolehKelolaToko(){
-        return false;
-    }
-
-    @Override public boolean bolehKelolaPengguna(){
-        return false;
-    }
-
     @Override public String label(){
         return "Staff";
     }
