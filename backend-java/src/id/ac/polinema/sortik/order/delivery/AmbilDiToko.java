@@ -9,6 +9,10 @@ public class AmbilDiToko extends DeliveryMethod {
     public void validasiAlamat(String alamat) {
         // tidak perlu validasi alamat
     }
+    @Override 
+    public String kode() {
+        return "ambil";
+    }
 } 
     
 

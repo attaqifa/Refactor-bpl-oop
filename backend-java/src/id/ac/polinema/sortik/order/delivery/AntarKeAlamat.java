@@ -11,4 +11,8 @@ public class AntarKeAlamat extends DeliveryMethod {
             throw new IllegalArgumentException("Alamat tidak boleh kosong.");
         }
     }
+    @Override 
+    public String kode() {
+        return "antar";
+    }
 }

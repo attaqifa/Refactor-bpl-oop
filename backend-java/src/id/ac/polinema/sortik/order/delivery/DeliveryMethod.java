@@ -5,5 +5,7 @@ public abstract class DeliveryMethod {
 
     public abstract void validasiAlamat(String alamat);
 
+    public abstract String kode();
+
 }
 
