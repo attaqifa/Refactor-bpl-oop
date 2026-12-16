@@ -4,7 +4,6 @@ import id.ac.polinema.sortik.auth.entity.User;
 import id.ac.polinema.sortik.auth.entity.UserFactory;
 import id.ac.polinema.sortik.core.Database;
 import java.sql.*;
-import java.time.Instant;
 import java.util.Optional;
 
 // class ini menjalankan query database untuk kebutuhan auth
@@ -90,30 +89,6 @@ public class JdbcUserRepository implements UserRepository {
     // menghapus catatan gagal setelah login berhasil
     public void hapusGagal(String kunciLogin){
         jalankan("DELETE FROM login_gagal WHERE kunci=?", pernyataan -> pernyataan.setString(1, kunciLogin));
-    }
-
-    @Override
-    // menyimpan hash token reset dan batas waktunya
-    public void simpanToken(String email, String hashToken, Instant waktuKedaluwarsa){
-        String perintahSql = "UPDATE pengguna SET reset_token_hash=?, reset_expires_at=? WHERE lower(email)=lower(?)";
-        jalankan(perintahSql, pernyataan -> { pernyataan.setString(1, hashToken); pernyataan.setTimestamp(2, Timestamp.from(waktuKedaluwarsa)); pernyataan.setString(3, email); });
-    }
-
-    @Override
-    // mencari akun dengan token reset yang masih berlaku
-    public Optional<Long> cariIdToken(String hashToken){
-        String perintahSql = "SELECT id FROM pengguna WHERE reset_token_hash=? AND reset_expires_at > now()";
-        try (Connection koneksi = Database.getConnection(); PreparedStatement pernyataan = koneksi.prepareStatement(perintahSql)) {
-            pernyataan.setString(1, hashToken);
-            try (ResultSet hasilQuery = pernyataan.executeQuery()) { return hasilQuery.next() ? Optional.of(hasilQuery.getLong(1)) : Optional.empty(); }
-        } catch (SQLException kesalahanSql) { throw pesanDatabase(kesalahanSql); }
-    }
-
-    @Override
-    // mengganti kata sandi dan menghapus token reset lama
-    public void ubahSandi(long idPengguna, String hashKataSandi){
-        String perintahSql = "UPDATE pengguna SET sandi_hash=?, reset_token_hash=NULL, reset_expires_at=NULL, password_version=password_version+1 WHERE id=?";
-        jalankan(perintahSql, pernyataan -> { pernyataan.setString(1, hashKataSandi); pernyataan.setLong(2, idPengguna); });
     }
 
     // helper untuk menjalankan query yang mengubah data

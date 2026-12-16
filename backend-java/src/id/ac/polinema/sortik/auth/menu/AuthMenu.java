@@ -4,7 +4,6 @@ package id.ac.polinema.sortik.auth.menu;
 import id.ac.polinema.sortik.auth.entity.Session;
 import id.ac.polinema.sortik.auth.entity.User;
 import id.ac.polinema.sortik.auth.service.AuthService;
-import id.ac.polinema.sortik.auth.service.PasswordResetService;
 import id.ac.polinema.sortik.core.ConsoleIO;
 import id.ac.polinema.sortik.core.Menu;
 
@@ -13,13 +12,11 @@ public class AuthMenu implements Menu {
 
     private final ConsoleIO masukan;
     private final AuthService layananAuth;
-    private final PasswordResetService layananReset;
     private final Session sesi;
 
-    public AuthMenu(ConsoleIO masukan, AuthService layananAuth, PasswordResetService layananReset, Session sesi) {
+    public AuthMenu(ConsoleIO masukan, AuthService layananAuth, Session sesi) {
         this.masukan = masukan;
         this.layananAuth = layananAuth;
-        this.layananReset = layananReset;
         this.sesi = sesi;
     }
 
@@ -29,7 +26,6 @@ public class AuthMenu implements Menu {
     }
 
     @Override
-    // menu auth versi terminal, halaman utama aplikasi sekarang memakai gui
     public void run() {
         boolean sedangBerjalan = true;
 
@@ -37,7 +33,6 @@ public class AuthMenu implements Menu {
             System.out.println("\n=== AUTH SORTIK ===");
             System.out.println("1. Login");
             System.out.println("2. Daftar akun Pembeli");
-            System.out.println("3. Lupa kata sandi");
             System.out.println("0. Keluar");
 
             int pilihan = masukan.readInt("Pilih: ");
@@ -49,9 +44,6 @@ public class AuthMenu implements Menu {
                         break;
                     case 2:
                         daftar();
-                        break;
-                    case 3:
-                        lupaSandi();
                         break;
                     case 0:
                         sedangBerjalan = false;
@@ -95,20 +87,6 @@ public class AuthMenu implements Menu {
         sesi.masuk(pengguna);
 
         System.out.println("Pendaftaran berhasil. Selamat datang, " + pengguna.nama() + ".");
-    }
-
-    // menjalankan permintaan token dan penggantian kata sandi
-    private void lupaSandi() {
-        String email = masukan.readLine("Email akun: ");
-        layananReset.buatToken(email);
-
-        System.out.println("Jika email terdaftar, token reset telah dibuat.");
-        if (masukan.confirm("Apakah ingin langsung memasukkan token sekarang?")) {
-            String tokenReset = masukan.readLine("Token reset: ");
-            String kataSandi = masukan.readLine("Kata sandi baru (min. 8 karakter): ");
-            layananReset.gantiSandi(tokenReset, kataSandi);
-            System.out.println("Kata sandi berhasil diperbarui.");
-        }
     }
 
     // menampilkan identitas pengguna yang berhasil login

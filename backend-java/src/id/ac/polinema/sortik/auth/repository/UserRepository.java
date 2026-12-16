@@ -1,7 +1,6 @@
 package id.ac.polinema.sortik.auth.repository;
 
 import id.ac.polinema.sortik.auth.entity.User;
-import java.time.Instant;
 import java.util.Optional;
 
 // interface ini berisi aturan akses data pengguna
@@ -16,7 +15,4 @@ public interface UserRepository {
     boolean terkunci(String kunciLogin);
     int catatGagal(String kunciLogin);
     void hapusGagal(String kunciLogin);
-    void simpanToken(String email, String hashToken, Instant waktuKedaluwarsa);
-    Optional<Long> cariIdToken(String hashToken);
-    void ubahSandi(long idPengguna, String hashKataSandi);
 }
