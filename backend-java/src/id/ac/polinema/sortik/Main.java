@@ -32,6 +32,12 @@ import id.ac.polinema.sortik.order.menu.OrderMenu;
 import id.ac.polinema.sortik.order.repository.JdbcOrderRepository;
 import id.ac.polinema.sortik.order.repository.OrderRepository;
 import id.ac.polinema.sortik.order.service.OrderService;
+import id.ac.polinema.sortik.report.export.ReportExporter;
+import id.ac.polinema.sortik.report.export.TeksReportExporter;
+import id.ac.polinema.sortik.report.menu.ReportMenu;
+import id.ac.polinema.sortik.report.repository.FinanceRepository;
+import id.ac.polinema.sortik.report.repository.JdbcFinanceRepository;
+import id.ac.polinema.sortik.report.service.FinanceReportService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -77,7 +83,13 @@ public class Main {
             menus.add(new CategoryMenu(io, categoryService, session));
             menus.add(new CartMenu(io, cartService, productService, session));
             menus.add(new OrderMenu(io, orderService, session));
-            
+
+            if (session.getUser().bolehLihatSemuaPesanan()) {
+                FinanceRepository financeRepository = new JdbcFinanceRepository();
+                FinanceReportService financeReportService = new FinanceReportService(financeRepository);
+                ReportExporter reportExporter = new TeksReportExporter();
+                menus.add(new ReportMenu(financeReportService, reportExporter, session));
+            }
 
             new MainMenu(io, menus).run();
         }
