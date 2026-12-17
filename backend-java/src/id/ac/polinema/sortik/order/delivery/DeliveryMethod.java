@@ -7,5 +7,6 @@ public abstract class DeliveryMethod {
 
     public abstract String kode();
 
+    public abstract String label();
 }
 

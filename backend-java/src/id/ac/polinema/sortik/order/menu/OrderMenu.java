@@ -6,23 +6,24 @@ import id.ac.polinema.sortik.auth.entity.Session;
 import id.ac.polinema.sortik.order.service.OrderService;
 import id.ac.polinema.sortik.order.entity.Order;
 import id.ac.polinema.sortik.order.delivery.DeliveryMethod;
-import id.ac.polinema.sortik.order.delivery.AmbilDiToko;
-import id.ac.polinema.sortik.order.delivery.AntarKeAlamat;
 import id.ac.polinema.sortik.core.AppException;
 import id.ac.polinema.sortik.order.payment.PaymentMethod;
-import id.ac.polinema.sortik.order.payment.KasirPayment;
-import id.ac.polinema.sortik.order.payment.TransferPayment;
 import java.util.List;
 
 public class OrderMenu implements Menu {
     private final ConsoleIO io;
     private final OrderService orders;
     private final Session session;
+    private final List<DeliveryMethod> deliveries;
+    private final List<PaymentMethod> payments;
 
-    public OrderMenu(ConsoleIO io, OrderService orders, Session session) {
+    public OrderMenu(ConsoleIO io, OrderService orders, Session session,
+                     List<DeliveryMethod> deliveries, List<PaymentMethod> payments) {
         this.io = io;
         this.orders = orders;
         this.session = session;
+        this.deliveries = deliveries;
+        this.payments = payments;
     }
     
     @Override
@@ -83,23 +84,19 @@ public class OrderMenu implements Menu {
             System.out.println("Checkout dibatalkan.");
             return;
         }
-        System.out.println("1. Ambil di toko");
-        System.out.println("2. Antar ke alamat");
-
-        List<DeliveryMethod> options = List.of(
-                new AmbilDiToko(),
-                new AntarKeAlamat()
-        );
+        for (int i = 0; i < deliveries.size(); i++) {
+            System.out.println((i + 1) + ". " + deliveries.get(i).label());
+        }
         int nomor = io.readInt("Pilih metode pengiriman: ");
-        if (nomor < 1 || nomor > options.size()) {
+        if (nomor < 1 || nomor > deliveries.size()) {
             System.out.println("Pilihan tidak tersedia.");
             return;
         }
-        DeliveryMethod option = options.get(nomor - 1);
+        DeliveryMethod option = deliveries.get(nomor - 1);
         String alamat = io.readLine("Alamat (kosongkan kalau ambil di toko): ");
-        System.out.println("1. Bayar di kasir");
-        System.out.println("2. Transfer ke admin");
-        List<PaymentMethod> payments = List.of(new KasirPayment(), new TransferPayment());
+        for (int i = 0; i < payments.size(); i++) {
+            System.out.println((i + 1) + ". " + payments.get(i).label());
+        }
         int nomorBayar = io.readInt("Pilih pembayaran: ");
         if (nomorBayar < 1 || nomorBayar > payments.size()) {
             System.out.println("Pilihan tidak tersedia.");
