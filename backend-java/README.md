@@ -11,7 +11,7 @@ backend-java/
     auth/      (Bebe)        login & pengguna
     catalog/   (Arthur)      produk, kategori, foto
     order/     (Fadhil)      keranjang & pesanan
-    report/    (Hapidz)      pengeluaran & laporan
+    report/    (Hapidz)      laporan keuangan
 ```
 
 Isi setiap modul selalu sama, jadi gampang dicari:
@@ -22,7 +22,6 @@ Isi setiap modul selalu sama, jadi gampang dicari:
 | `repository/` | Interface + class yang menulis SQL | `OrderRepository`, `JdbcOrderRepository` |
 | `service/` | Aturan bisnis | `OrderService` |
 | `menu/` | Tampilkan pilihan, baca ketikan (`Scanner`), cetak hasil | `OrderMenu` |
-| `stub/` | Data palsu untuk tes kalau modul teman belum jadi | `StubProductRepository` |
 
 Folder tambahan untuk hierarki/interface (bahan nilai OOP):
 
@@ -31,7 +30,7 @@ Folder tambahan untuk hierarki/interface (bahan nilai OOP):
 | `catalog/photo/` | `PhotoSource`, `UploadedPhoto`, `ExternalPhoto` |
 | `order/payment/` | `PaymentMethod`, `TransferPayment`, `KasirPayment` |
 | `order/delivery/` | `DeliveryMethod`, `AmbilDiToko`, `AntarKeAlamat` |
-| `report/export/` | `ReportExporter`, `TeksReportExporter`, `CsvReportExporter`, `TsvReportExporter` |
+| `report/export/` | `ReportExporter`, `TeksReportExporter` |
 
 Baris pertama file Java harus sesuai foldernya, misalnya file di `order/service/`:
 
@@ -65,5 +64,3 @@ Pastikan `.env` sudah ada (lihat [README root](../README.md#mulai-cepat)). Dari 
 javac -cp "lib/*" -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
 java -cp "out;lib/*" id.ac.polinema.sortik.Main
 ```
-
-File `.gitkeep` hanya supaya folder kosong ikut ter-upload ke GitHub. Boleh dihapus setelah folder berisi file Java.
