@@ -88,7 +88,7 @@ public class Main {
                 FinanceRepository financeRepository = new JdbcFinanceRepository();
                 FinanceReportService financeReportService = new FinanceReportService(financeRepository);
                 ReportExporter reportExporter = new TeksReportExporter();
-                menus.add(new ReportMenu(financeReportService, reportExporter, session));
+                menus.add(new ReportMenu(financeReportService, reportExporter));
             }
 
             new MainMenu(io, menus).run();
