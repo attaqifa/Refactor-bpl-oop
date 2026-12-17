@@ -6,14 +6,11 @@ import java.util.Base64;
 import org.bouncycastle.crypto.generators.Argon2BytesGenerator;
 import org.bouncycastle.crypto.params.Argon2Parameters;
 
-// class ini menjalankan hashing kata sandi dengan argon2id
 public class Argon2PasswordHasher implements PasswordHasher {
-    // pengaturan argon2id disamakan dengan format hash di database
     private static final int MEMORI_KB = 65536, JUMLAH_PENGULANGAN = 4, TINGKAT_PARALEL = 1, PANJANG_GARAM = 16, PANJANG_HASH = 32;
     private final SecureRandom angkaAcak = new SecureRandom();
 
     @Override
-    // membuat salt acak lalu menghasilkan hash kata sandi
     public String buatHash(String kataSandi) {
         byte[] garam = new byte[PANJANG_GARAM];
         angkaAcak.nextBytes(garam);
@@ -24,7 +21,6 @@ public class Argon2PasswordHasher implements PasswordHasher {
     }
 
     @Override
-    // memeriksa hash yang tersimpan dengan kata sandi yang dimasukkan
     public boolean cekHash(String kataSandi, String hashTersimpan) {
         try {
             String[] bagianHash = hashTersimpan.split("\\$");
@@ -42,7 +38,6 @@ public class Argon2PasswordHasher implements PasswordHasher {
         }
     }
 
-    // menjalankan proses argon2id untuk menghasilkan nilai hash
     private byte[] hashArgon2(String kataSandi, byte[] garam, int memoriKb, int jumlahPengulangan, int tingkatParalel, int panjangHash) {
         Argon2Parameters pengaturanArgon2 = new Argon2Parameters.Builder(Argon2Parameters.ARGON2_id)
                 .withVersion(Argon2Parameters.ARGON2_VERSION_13)

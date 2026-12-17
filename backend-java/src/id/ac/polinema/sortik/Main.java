@@ -6,11 +6,15 @@ import id.ac.polinema.sortik.order.repository.JdbcCartRepository;
 import id.ac.polinema.sortik.order.service.CartService;
 import id.ac.polinema.sortik.auth.entity.Session;
 import id.ac.polinema.sortik.auth.menu.AuthMenu;
+import id.ac.polinema.sortik.auth.menu.LoginMenu;
+import id.ac.polinema.sortik.auth.menu.RegisterMenu;
 import id.ac.polinema.sortik.auth.repository.JdbcUserRepository;
 import id.ac.polinema.sortik.auth.repository.UserRepository;
 import id.ac.polinema.sortik.auth.service.Argon2PasswordHasher;
 import id.ac.polinema.sortik.auth.service.AuthService;
 import id.ac.polinema.sortik.auth.service.PasswordHasher;
+import id.ac.polinema.sortik.auth.menu.ResetPasswordMenu;
+import id.ac.polinema.sortik.auth.service.PasswordResetService;
 import id.ac.polinema.sortik.catalog.menu.CategoryMenu;
 import id.ac.polinema.sortik.catalog.menu.ProductMenu;
 import id.ac.polinema.sortik.catalog.repository.CategoryRepository;
@@ -44,7 +48,14 @@ public class Main {
         PasswordHasher passwordHasher = new Argon2PasswordHasher();
 
         AuthService authService = new AuthService(userRepository, passwordHasher);
-        AuthMenu authMenu = new AuthMenu(io, authService, session);
+        PasswordResetService resetService = new PasswordResetService(userRepository, passwordHasher);
+
+        List<Menu> menuAuth = new ArrayList<>();
+        menuAuth.add(new LoginMenu(io, authService, session));
+        menuAuth.add(new RegisterMenu(io, authService, session));
+        menuAuth.add(new ResetPasswordMenu(io, resetService));
+
+        AuthMenu authMenu = new AuthMenu(io, session, menuAuth);
 
         // login/daftar
         authMenu.run();
