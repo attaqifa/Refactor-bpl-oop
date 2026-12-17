@@ -28,7 +28,13 @@ import id.ac.polinema.sortik.core.Database;
 import id.ac.polinema.sortik.core.Env;
 import id.ac.polinema.sortik.core.Menu;
 import id.ac.polinema.sortik.core.MainMenu;
+import id.ac.polinema.sortik.order.delivery.AmbilDiToko;
+import id.ac.polinema.sortik.order.delivery.AntarKeAlamat;
+import id.ac.polinema.sortik.order.delivery.DeliveryMethod;
 import id.ac.polinema.sortik.order.menu.OrderMenu;
+import id.ac.polinema.sortik.order.payment.KasirPayment;
+import id.ac.polinema.sortik.order.payment.PaymentMethod;
+import id.ac.polinema.sortik.order.payment.TransferPayment;
 import id.ac.polinema.sortik.order.repository.JdbcOrderRepository;
 import id.ac.polinema.sortik.order.repository.OrderRepository;
 import id.ac.polinema.sortik.order.service.OrderService;
@@ -79,10 +85,13 @@ public class Main {
             OrderRepository orderRepository = new JdbcOrderRepository();
             OrderService orderService = new OrderService(orderRepository, cartRepository, productRepository);
 
+            List<DeliveryMethod> deliveries = List.of(new AmbilDiToko(), new AntarKeAlamat());
+            List<PaymentMethod> payments = List.of(new KasirPayment(), new TransferPayment());
+
             menus.add(new ProductMenu(io, productService, categoryService, session));
             menus.add(new CategoryMenu(io, categoryService, session));
             menus.add(new CartMenu(io, cartService, productService, session));
-            menus.add(new OrderMenu(io, orderService, session));
+            menus.add(new OrderMenu(io, orderService, session, deliveries, payments));
 
             if (session.getUser().bolehLihatSemuaPesanan()) {
                 FinanceRepository financeRepository = new JdbcFinanceRepository();

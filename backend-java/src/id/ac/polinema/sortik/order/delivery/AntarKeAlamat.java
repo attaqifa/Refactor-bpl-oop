@@ -15,4 +15,8 @@ public class AntarKeAlamat extends DeliveryMethod {
     public String kode() {
         return "antar";
     }
+    @Override
+    public String label() {
+        return "Antar ke alamat";
+    }
 }

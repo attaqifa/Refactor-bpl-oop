@@ -13,6 +13,10 @@ public class AmbilDiToko extends DeliveryMethod {
     public String kode() {
         return "ambil";
     }
+    @Override
+    public String label() {
+        return "Ambil di toko";
+    }
 } 
     
 
