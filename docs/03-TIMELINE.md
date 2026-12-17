@@ -5,6 +5,16 @@
 > Tanggal kumpul belum pasti, jadi patokannya **fase**, bukan minggu. Target: **semua selesai dalam 1-2 minggu.**
 > Pindah langkah begitu syarat "selesai kalau" terpenuhi, tidak perlu menunggu jadwal.
 
+## Kondisi Terbaru (17 Desember 2026)
+
+- Keempat modul (auth, katalog, transaksi, laporan) sudah masuk `main` dan bisa dikompilasi.
+- Laporan dipangkas: hanya pendapatan, pengeluaran, laba, tampil di terminal. Tanpa CSV/TSV dan tanpa menu kelola pengeluaran.
+- Sisa: uji alur demo dengan 3 akun (2.4), bersih-bersih folder lama (2.6), class diagram + dokumen individu (2.7), latihan demo (2.8, 2.9).
+
+Tabel di bawah adalah rencana awal.
+
+---
+
 ## Cara Membaca
 
 | Tanda | Artinya |
@@ -113,14 +123,11 @@ Commit setiap selesai 1 langkah. Jangan menumpuk.
 
 | Kode | Kerjakan | Selesai kalau | Ukuran |
 |---|---|---|---|
-| H1 | **Kunci jawaban:** hitung pendapatan, piutang, pengeluaran, laba dari data seed (query di psql, ikuti rumus `keuangan.js`) | angka dicatat | kecil |
-| H2 | `Expense`, `ExpenseRepository` + `JdbcExpenseRepository`, `ExpenseMenu` (tambah, lihat, hapus) | pengeluaran bisa dikelola 📤 | sedang |
-| H3 | `FinanceRepository` + `JdbcFinanceRepository` (baca `pesanan` & `pengeluaran`) | data mentah terbaca | sedang |
-| H4 | `FinanceReport` + `FinanceReportService` (pindahan hitungan `keuangan.js`) | angka **sama** dengan H1 | sedang |
-| H5 | `ReportExporter` + `TeksReportExporter`, `CsvReportExporter` ⭐ interface | laporan tampil & tersimpan CSV | kecil |
-| H6 | `TabularExporter` + `CsvReportExporter`, `TsvReportExporter` ⭐ hierarki | CSV & TSV berbagi kode induk | kecil |
-| H7 | `ReportMenu`: pilih format dari `Map` (tanpa `switch`) + tabel per bulan | semua format jalan dari menu 📤 | sedang |
-| H8 | Selesai duluan → mulai draf class diagram kelompok | draf ada | sedang |
+| H3 | `FinanceRepository` + `JdbcFinanceRepository` (baca `pesanan` & `pengeluaran`) | total terbaca | ✅ |
+| H4 | `FinanceReport` + `FinanceReportService` | pendapatan, pengeluaran, laba | ✅ |
+| H5 | `ReportExporter` + `TeksReportExporter` ⭐ interface | laporan tampil di terminal | ✅ |
+| H7 | `ReportMenu` (hanya staff/admin) | jalan dari menu | ✅ |
+| ~~H1, H2, H6, H8~~ | dipangkas (kelola pengeluaran, CSV/TSV, tabel per bulan) | - | - |
 
 ---
 

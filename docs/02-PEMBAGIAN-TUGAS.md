@@ -189,34 +189,20 @@ Method di `User`: `bolehLihatSemuaPesanan()`, `bolehKelolaToko()`, `bolehKelolaP
 
 ## 👤 Hapidz: Laporan & Keuangan
 
-**Fitur yang dibuat:** tambah/lihat/hapus pengeluaran, dan **hitungan laporan pindah dari JS tampilan ke Java** (pendapatan, piutang, pengeluaran, laba, tabel per bulan, ekspor), dicetak sebagai tabel teks di terminal.
-*Contekan:* `backend/src/api/keuangan.php`, `public/assets/js/toko/keuangan.js`.
+**Fitur:** laporan keuangan di terminal (pendapatan, pengeluaran, laba), hanya untuk staff/admin. Sudah dipangkas: tanpa CSV/TSV, tabel per bulan, dan menu kelola pengeluaran.
 
-**Class yang dibuat:**
-- `Expense`: entity pengeluaran
-- `FinanceReport`: hasil ringkasan (pendapatan, piutang, pengeluaran, laba)
-- `ExpenseRepository`, `FinanceRepository` (interface) + implementasi `Jdbc...`-nya (SQL baca tabel `pesanan` dan `pengeluaran`)
-- `FinanceReportService`: tempat hitung-hitungannya
-- `ReportExporter` (interface), implementasinya `TeksReportExporter` (tampil di terminal) dan `CsvReportExporter` (simpan ke berkas) ⭐ *interface*
-- `TabularExporter` (abstract), turunannya `CsvReportExporter` dan `TsvReportExporter` ⭐ *hierarki*
-- `ReportMenu`, `ExpenseMenu`
+**Class:**
+- `FinanceReport`: hasil ringkasan
+- `FinanceRepository` (interface) + `JdbcFinanceRepository`: SQL baca tabel `pesanan` dan `pengeluaran`
+- `FinanceReportService`: menyusun laporan
+- `ReportExporter` (interface) + `TeksReportExporter`: cetak ke terminal ⭐ *interface*
+- `ReportMenu`
 
-**Ide utamanya:**
-- Menu laporan menawarkan format: tampil di layar, simpan CSV, atau simpan TSV.
-- Format dipilih dari `Map<String, ReportExporter>`, **tanpa `switch (format)`**.
-- Hitungan yang dulu ada di `keuangan.js` pindah ke `FinanceReportService`.
-- Data pesanan dibaca langsung oleh `JdbcFinanceRepository`, jadi tidak menunggu modul Transaksi.
-
-**DIP:** `ReportMenu(FinanceReportService svc, ExporterRegistry exporters)`
+**DIP:** `ReportMenu(FinanceReportService service, ReportExporter exporter)`
 
 **Demo OCP:** tambah `HtmlPrintExporter` (atau format lain) tanpa mengubah `ReportMenu`.
 
-**⚠ Hati-hati:**
-- Fitur pengeluaran saja terlalu kecil, jadi **harus memindahkan hitungan dari JS** supaya syarat 3 class, hierarki, dan interface terpenuhi.
-- Angka hasil Java harus **sama** dengan aplikasi lama. Catat angkanya dulu sebagai kunci jawaban.
-- Modul paling ringan, jadi kalau sudah selesai **bantu membuat class diagram kelompok**.
-
-**Tes:** tambah/hapus pengeluaran, angka ringkasan sama dengan sebelum refactor, tabel per bulan, simpan CSV dan TSV.
+**Tes:** login admin → menu "Laporan keuangan" muncul; login pembeli → tidak muncul.
 
 ---
 
