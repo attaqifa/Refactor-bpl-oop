@@ -2,6 +2,7 @@ package id.ac.polinema.sortik.order.repository;
 
 import id.ac.polinema.sortik.order.entity.CartItem;
 import java.util.List;
+// Daftar method untuk mengakses data keranjang, tanpa isi
 public interface CartRepository {
     List<CartItem> findByUser(long userId);
 

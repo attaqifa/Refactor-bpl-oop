@@ -1,5 +1,6 @@
 package id.ac.polinema.sortik.order.delivery;
 
+// Turunan DeliveryMethod, barang dikirim ke alamat pembeli
 public class AntarKeAlamat extends DeliveryMethod {
     @Override
     public int hitungOngkir(int ongkirToko) {
@@ -7,6 +8,7 @@ public class AntarKeAlamat extends DeliveryMethod {
     }
     @Override
     public void validasiAlamat(String alamat) {
+        // Alamat wajib diisi karena barang akan dikirim
         if (alamat == null || alamat.isBlank()) {
             throw new IllegalArgumentException("Alamat tidak boleh kosong.");
         }

@@ -10,7 +10,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+// Isi dari CartRepository, semua SQL keranjang ada di sini
 public class JdbcCartRepository implements CartRepository {
+    // Mengambil isi keranjang milik satu pengguna
     @Override
     public List<CartItem> findByUser(long userId) {
         String sql = "SELECT produk_id, jumlah FROM keranjang WHERE pengguna_id = ? ORDER BY produk_id";
@@ -29,6 +31,7 @@ public class JdbcCartRepository implements CartRepository {
         }
     }
 
+    // Menambah barang, kalau barangnya sudah ada maka jumlahnya ditambah
     @Override
     public void add(long userId, long productId, int quantity) {
         String sql = "INSERT INTO keranjang (pengguna_id, produk_id, jumlah) VALUES (?, ?, ?) "
@@ -45,6 +48,7 @@ public class JdbcCartRepository implements CartRepository {
         }
     }
 
+    // Mengubah jumlah barang
     @Override
     public void update(long userId, long productId, int quantity) {
         String sql = "UPDATE keranjang SET jumlah = ? WHERE pengguna_id = ? AND produk_id = ?";
@@ -61,6 +65,7 @@ public class JdbcCartRepository implements CartRepository {
         }
     }
 
+    // Menghapus barang dari keranjang
     @Override
     public void delete(long userId, long productId) {
         String sql = "DELETE FROM keranjang WHERE pengguna_id = ? AND produk_id = ?";
@@ -76,6 +81,7 @@ public class JdbcCartRepository implements CartRepository {
         }
     }
 
+    // Mengubah error database menjadi pesan yang mudah dibaca
     private AppException databaseError(SQLException e) {
         return new AppException("Kesalahan database pada keranjang.", e);
     }

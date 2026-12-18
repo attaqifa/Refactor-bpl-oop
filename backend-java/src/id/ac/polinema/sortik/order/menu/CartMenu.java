@@ -10,23 +10,27 @@ import id.ac.polinema.sortik.order.entity.CartItem;
 import id.ac.polinema.sortik.order.service.CartService;
 import java.util.List;
 
+// Tampilan keranjang di terminal
 public class CartMenu implements Menu {
     private final ConsoleIO io;
     private final CartService carts;
     private final ProductService products;
     private final Session session;
 
+    // Semua kebutuhan dikirim dari Main lewat constructor
     public CartMenu(ConsoleIO io, CartService carts, ProductService products, Session session) {
         this.io = io;
         this.carts = carts;
         this.products = products;
         this.session = session;
     }
+    // Nama yang tampil di menu utama
     @Override
     public String title() {
         return "Keranjang";
     }
 
+    // Menampilkan pilihan terus sampai pengguna memilih 0
     @Override
     public void run() {
         boolean running = true;
@@ -67,6 +71,7 @@ public class CartMenu implements Menu {
             }
         }
     }
+    // Menampilkan isi keranjang dan total harga
     private void showCart(long userId) {
         List<CartItem> items = carts.findByUser(userId);
         if (items.isEmpty()) {
@@ -83,6 +88,7 @@ public class CartMenu implements Menu {
         } 
         System.out.println("Total: " + total);
     }
+    // Membaca ID produk, error kalau bukan angka
     private long readProductId() {
         try {
             return  Long.parseLong(io.readLine("ID produk: "));

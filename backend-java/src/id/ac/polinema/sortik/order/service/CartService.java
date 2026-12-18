@@ -7,19 +7,23 @@ import id.ac.polinema.sortik.order.entity.CartItem;
 import id.ac.polinema.sortik.order.repository.CartRepository;
 import java.util.List;
 
+// Aturan bisnis untuk keranjang
 public class CartService {
     private final CartRepository carts;
     private final ProductRepository products;
 
+    // Repository dikirim dari Main lewat constructor
     public CartService(CartRepository carts, ProductRepository products) {
         this.carts = carts;
         this.products = products;
     }
 
+    // Mengambil isi keranjang milik satu pengguna
     public List<CartItem> findByUser(long userId) {
         return carts.findByUser(userId);
     }
 
+    // Menambah barang, jumlahnya tidak boleh melebihi stok
     public void add(long userId, long productId, int quantity) {
         if (quantity < 1) {
             throw new AppException("Jumlah minimal 1.");
@@ -37,6 +41,7 @@ public class CartService {
         carts.add(userId, productId, quantity);
     }
 
+    // Mengubah jumlah barang, kalau 0 maka barang dihapus
     public void update(long userId, long productId, int quantity) {
         if (quantity < 0) {
             throw new AppException("Jumlah tidak boleh negatif");
@@ -52,6 +57,7 @@ public class CartService {
         carts.update(userId, productId, quantity);
     }
 
+    // Menghapus barang dari keranjang
     public void delete(long userId, long productId) {
         carts.delete(userId, productId);
     }

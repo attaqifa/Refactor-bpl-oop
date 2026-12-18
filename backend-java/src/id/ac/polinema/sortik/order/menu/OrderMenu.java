@@ -10,6 +10,7 @@ import id.ac.polinema.sortik.core.AppException;
 import id.ac.polinema.sortik.order.payment.PaymentMethod;
 import java.util.List;
 
+// Tampilan pesanan di terminal
 public class OrderMenu implements Menu {
     private final ConsoleIO io;
     private final OrderService orders;
@@ -17,6 +18,7 @@ public class OrderMenu implements Menu {
     private final List<DeliveryMethod> deliveries;
     private final List<PaymentMethod> payments;
 
+    // Semua kebutuhan dikirim dari Main, termasuk pilihan pengiriman dan pembayaran
     public OrderMenu(ConsoleIO io, OrderService orders, Session session,
                      List<DeliveryMethod> deliveries, List<PaymentMethod> payments) {
         this.io = io;
@@ -26,11 +28,13 @@ public class OrderMenu implements Menu {
         this.payments = payments;
     }
     
+    // Nama yang tampil di menu utama
     @Override
     public String title() {
         return "Pesanan";
     }
 
+    // Menampilkan pilihan sesuai peran pengguna sampai memilih 0
     @Override
     public void run() {
         boolean staff = session.getUser().bolehLihatSemuaPesanan();
@@ -69,6 +73,7 @@ public class OrderMenu implements Menu {
         }
     }
 
+    // Menampilkan daftar pesanan
     private void show(List<Order> list) {
         if (list.isEmpty()) {
             System.out.println("Belum ada pesanan.");
@@ -79,6 +84,7 @@ public class OrderMenu implements Menu {
         }
     }
 
+    // Menanyakan pengiriman, alamat, dan pembayaran, lalu membuat pesanan
     private void checkout(long userId) {
         if (!io.confirm("Lanjut checkout?")) {
             System.out.println("Checkout dibatalkan.");
