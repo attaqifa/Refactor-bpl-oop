@@ -5,9 +5,9 @@
 **Hasil akhirnya 100% Java, berupa program terminal (menu teks).** SORTIK ditulis ulang dalam Java berbasis class, di folder `backend-java/`.
 
 - **Tetap**: database PostgreSQL (tabel dan data sama) dan fitur inti toko.
-- **Dibuang**: fitur yang tidak ada di alur demo dan tidak dibutuhkan untuk syarat OOP. Daftarnya di [02-PEMBAGIAN-TUGAS](02-PEMBAGIAN-TUGAS.md#fitur-yang-dibuang).
+- **Dibuang**: fitur yang tidak ada di alur demo dan tidak dibutuhkan untuk syarat OOP. Daftarnya di [02-PEMBAGIAN-TUGAS](02-PEMBAGIAN-TUGAS.md#fitur-yang-tidak-ikut).
 - **Baru**: seluruh kode ditulis dalam Java. Tampilannya menu di terminal, bukan halaman web.
-- **Hanya dibaca**: folder `backend/` dan `public/` yang lama. Dipakai sebagai contekan "fitur ini dulu kerjanya bagaimana", tidak dijalankan dan tidak dicampur. Dihapus di akhir (tetap tersimpan di riwayat Git).
+- **Sudah dihapus**: folder `backend/` (PHP) dan `public/` (HTML + JS) yang lama. Selama pengerjaan dipakai sebagai contekan fitur, sekarang hanya ada di riwayat Git. Skema dan data database dipindah ke `db/`.
 
 Dosen mengizinkan antarmuka terminal (GUI boleh, tapi opsional). Panduan Proyek Akhir menilai **struktur OOP**, bukan tampilan web.
 
@@ -77,7 +77,7 @@ Bouncy Castle tetap dipakai karena sandi di database sudah berbentuk Argon2id; k
 
 ## 3. Struktur proyek dan aturan menulis kode
 
-Peta folder lengkap dan cara kompilasi ada di [backend-java/README.md](../backend-java/README.md). Intinya: satu folder = satu package, tiap modul punya `entity/`, `repository/`, `service/`, `menu/`, `stub/`.
+Peta folder lengkap dan cara kompilasi ada di [backend-java/README.md](../backend-java/README.md). Intinya: satu folder = satu package, tiap modul punya `entity/`, `repository/`, `service/`, `menu/`. Stub hanya ada di `order/stub/` untuk demo OCP.
 
 `Main.java` bertugas membuat semua objek (`new`) dan menyambungkannya, seperti `Main` di Bank Mini. Hanya `Main` yang boleh tahu class konkret.
 
@@ -103,24 +103,13 @@ Aturan menulis kode:
 | Sandi tersimpan sebagai hash Argon2id, verifikasi pakai Bouncy Castle | Modul Pengguna |
 | Batas salah login 5x → terkunci (tabel `login_gagal`) | Modul Pengguna |
 | Status pesanan hanya maju 1 tahap, harus lunas dulu | Modul Transaksi |
-| Hak akses: pembeli hanya melihat pesanannya, staff/admin lebih luas | `User.bolehXxx()` |
+| Hak akses: pembeli hanya melihat pesanannya, staff/admin lebih luas | `User.bolehLihatSemuaPesanan()` |
 
 ---
 
-## 5. Contekan: fitur lama ada di file mana
+## 5. Kode lama
 
-Hanya untuk **dibaca**, supaya tahu fitur yang harus dibuat ulang di Java.
-
-| File lama | Isinya | Dipindah ke |
-|---|---|---|
-| `backend/src/db.php` | Koneksi DB | Core |
-| `backend/src/auth.php`, `backend/src/password-reset.php` | Login, lupa sandi | Pengguna |
-| `backend/src/api/kelola.php` | Produk, kategori, pengguna, toko (bagian profil & rak tidak dipakai) | Dibagi ke Pengguna & Katalog |
-| `backend/src/api/katalog.php`, `berkas.php`, `toko.php` | Katalog, berkas, toko | Katalog |
-| `backend/src/api/keranjang.php`, `pesanan.php`, `backend/cron/batal_kedaluwarsa.php` | Keranjang, pesanan, batal otomatis | Transaksi |
-| `backend/src/api/keuangan.php`, `public/assets/js/toko/keuangan.js` | Pengeluaran, hitungan laporan | Laporan |
-
-Folder `public/` (HTML + JS) berguna untuk melihat **fitur apa saja yang ada di tiap halaman** (admin, staff, user), sebagai daftar menu terminal.
+Kode PHP dan HTML lama sudah dihapus dari repo. Kalau perlu melihat cara kerja fitur lama, buka riwayat Git sebelum commit yang menghapusnya, misalnya `git show <commit>:backend/src/api/pesanan.php`.
 
 ---
 

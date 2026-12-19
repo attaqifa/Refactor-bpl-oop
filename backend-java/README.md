@@ -1,66 +1,62 @@
 # backend-java
 
-Program terminal SORTIK versi Java (menu teks). Satu folder = satu package. Konsep dan aturan kode: [docs/01-PANDUAN-TEKNIS](../docs/01-PANDUAN-TEKNIS.md).
+Program terminal SORTIK versi Java. Satu folder sama dengan satu package. Konsep dan aturan kode ada di [docs/01-PANDUAN-TEKNIS](../docs/01-PANDUAN-TEKNIS.md).
 
 ```
 backend-java/
-  lib/                       JAR dari luar (lihat di bawah)
+  lib/                       JAR dari luar
   src/id/ac/polinema/sortik/
-    Main.java                titik mulai: membuat semua objek dan menyambungkannya, lalu membuka MainMenu
-    core/                    dipakai semua modul: Database, Env, AppException, ConsoleIO, Menu
-    auth/      (Bebe)        login & pengguna
-    catalog/   (Arthur)      produk, kategori, foto
-    order/     (Fadhil)      keranjang & pesanan
+    Main.java                membuat semua objek, menyambungkannya, lalu membuka menu
+    core/                    dipakai semua modul: Database, Env, AppException, ConsoleIO, Menu, MainMenu
+    auth/      (Bebe)        login, daftar, lupa kata sandi
+    catalog/   (Arthur)      produk dan kategori
+    order/     (Fadhil)      keranjang dan pesanan
     report/    (Hapidz)      laporan keuangan
 ```
 
-Isi setiap modul selalu sama, jadi gampang dicari:
+Isi tiap modul mengikuti pola yang sama:
 
 | Folder | Isinya | Contoh |
 |---|---|---|
-| `entity/` | Wadah data | `Order`, `OrderItem` |
+| `entity/` | Wadah data | `Order`, `Product`, `User` |
 | `repository/` | Interface + class yang menulis SQL | `OrderRepository`, `JdbcOrderRepository` |
 | `service/` | Aturan bisnis | `OrderService` |
-| `menu/` | Tampilkan pilihan, baca ketikan (`Scanner`), cetak hasil | `OrderMenu` |
+| `menu/` | Menampilkan pilihan, membaca ketikan, mencetak hasil | `OrderMenu` |
 
-Folder tambahan untuk hierarki/interface (bahan nilai OOP):
+Folder tambahan:
 
 | Folder | Isinya |
 |---|---|
-| `catalog/photo/` | `PhotoSource`, `UploadedPhoto`, `ExternalPhoto` |
-| `order/payment/` | `PaymentMethod`, `TransferPayment`, `KasirPayment` |
-| `order/delivery/` | `DeliveryMethod`, `AmbilDiToko`, `AntarKeAlamat` |
-| `report/export/` | `ReportExporter`, `TeksReportExporter` |
+| `order/payment/` | `PaymentMethod` (interface), `KasirPayment`, `TransferPayment`, `QrisPayment` |
+| `order/delivery/` | `DeliveryMethod` (abstract), `AmbilDiToko`, `AntarKeAlamat` |
+| `order/stub/` | `StubOrderRepository`: pesanan di memori, untuk demo OCP |
+| `report/export/` | `ReportExporter` (interface), `TeksReportExporter` |
 
-Baris pertama file Java harus sesuai foldernya, misalnya file di `order/service/`:
+## Menu setelah login
 
-```java
-package id.ac.polinema.sortik.order.service;
-```
-
-## Modul Katalog (Arthur)
-
-Setelah login, menu katalog menyediakan lihat/tambah/edit/hapus produk dan kelola kategori.
-Produk dan kategori hanya dapat dikelola staff/admin.
-
-Produk menyimpan satu foto utama berupa tautan HTTPS. Saat mengedit produk, perubahan stok
-diterapkan sebagai selisih dari stok saat form dibuka supaya checkout yang bersamaan tidak tertimpa.
-Kolom `rak_kode` hanya ditampilkan, tidak diedit.
-
-Rancangan dan alasan pemisahan class: [docs/ARTHUR-KATALOG](../docs/ARTHUR-KATALOG.md).
+| Menu | Pembeli | Staff/Admin |
+|---|---|---|
+| Katalog produk | lihat | lihat, tambah, edit, hapus |
+| Kategori produk | lihat | lihat, tambah, ubah, hapus |
+| Keranjang | lihat, tambah, ubah, hapus | sama |
+| Pesanan | lihat pesanan sendiri, checkout | lihat semua, konfirmasi bayar, majukan status |
+| Laporan keuangan | tidak muncul | pendapatan, pengeluaran, laba |
 
 ## lib/
 
-Dua JAR sudah ikut di-commit, tidak perlu mengunduh lagi (NetBeans: *Libraries → Add JAR/Folder*):
+Dua JAR ikut di-commit supaya versi semua anggota sama (NetBeans: *Libraries → Add JAR/Folder*):
 
-- `postgresql-42.x.jar` (driver database)
-- `bcprov-jdk18on-1.x.jar` (hash sandi Argon2id, hanya untuk modul auth)
+- `postgresql-42.x.jar`: driver database
+- `bcprov-jdk18on-1.x.jar`: hash kata sandi Argon2id (modul auth)
 
-## Menjalankan tanpa IDE
+## Menjalankan
 
-Pastikan `.env` sudah ada (lihat [README root](../README.md#mulai-cepat)). Dari folder `backend-java/` (PowerShell):
+Pastikan `.env` sudah ada (lihat [README root](../README.md#mulai-cepat)). Dari folder `backend-java/`:
 
 ```powershell
 javac -cp "lib/*" -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
+```
+
+```powershell
 java -cp "out;lib/*" id.ac.polinema.sortik.Main
 ```

@@ -1,13 +1,12 @@
-# Modul Katalog — Arthur
-
-> **Catatan:** upload foto, `FileService`/`StoredFile`/`BuktiTransfer`, serta menu toko dan rekening sudah dipangkas.
-> Bagian di bawah yang menyebutnya sudah tidak berlaku. Daftar lengkap: [Fitur yang Dibuang](02-PEMBAGIAN-TUGAS.md#fitur-yang-dibuang).
+# Modul Katalog (Arthur)
 
 ## Cakupan
 
-Modul Java terminal ini menangani produk, kategori, foto utama produk, serta informasi
-toko, ongkir, dan rekening. Kolom `rak_kode` ditampilkan tanpa fitur edit. Produk dibatasi
-satu foto sesuai pembagian tugas. Tabel database tidak diubah.
+Modul ini menangani produk dan kategori. Semua pengguna yang sudah login bisa melihat produk dan kategori. Hanya staff dan admin yang bisa menambah, mengedit, dan menghapus. Tabel database tidak diubah.
+
+- Produk menyimpan satu foto utama berupa tautan `https://` (tabel `produk_foto`). Tidak ada upload berkas.
+- Kolom `rak_kode` hanya ditampilkan, tidak bisa diedit.
+- Harga setelah diskon dihitung di `Product.hargaJual()`.
 
 ## Diagram class
 
@@ -15,58 +14,29 @@ satu foto sesuai pembagian tugas. Tabel database tidak diubah.
 classDiagram
     ProductMenu --> ProductService
     ProductMenu --> CategoryService
-    ProductMenu --> FileService
+    ProductMenu --> Session
     CategoryMenu --> CategoryService
-    StoreMenu --> StoreService
-    StoreMenu --> FileService
+    CategoryMenu --> Session
     ProductService --> ProductRepository
-    ProductService --> FileStorage
     CategoryService --> CategoryRepository
-    StoreService --> StoreRepository
-    StoreService --> FileStorage
     ProductRepository <|.. JdbcProductRepository
     CategoryRepository <|.. JdbcCategoryRepository
-    StoreRepository <|.. JdbcStoreRepository
-    FileStorage <|.. JdbcFileStorage
-    Product "1" --> "0..1" PhotoSource
-    PhotoSource <|.. UploadedPhoto
-    PhotoSource <|.. ExternalPhoto
-    StoredFile <|-- FotoProduk
-    StoredFile <|-- BuktiTransfer
-    ProductMenu --> Session
-    CategoryMenu --> Session
-    StoreMenu --> Session
+    JdbcProductRepository ..> Product
+    JdbcCategoryRepository ..> Category
 ```
 
-`Menu` hanya menangani input/output. Service memvalidasi aturan bisnis dan bergantung pada
-interface repository/storage; implementasi JDBC menjadi satu-satunya tempat SQL. Entity
-`Product`, `Category`, dan `Store` hanya membawa data; harga setelah diskon dihitung oleh
-`Product.hargaJual()`.
+Menu hanya menangani input dan output. Service memvalidasi data (nama wajib, harga dan diskon dalam batas, stok tidak negatif) dan hanya mengenal interface repository. Implementasi JDBC menjadi satu-satunya tempat SQL. `ProductRepository` juga dipakai `CartService` dan `OrderService` di modul Transaksi.
 
-## Keputusan OOP
+## Aturan data
 
-- **DIP:** `ProductService(ProductRepository, FileStorage)` dan `StoreService(StoreRepository, FileStorage)`
-  dapat menggunakan implementasi storage lain tanpa mengubah aturan layanan.
-- **Polimorfisme/OCP:** `PhotoSource.url()` dan `bolehDihapus()` membedakan tautan luar
-  (`ExternalPhoto`) dengan foto unggahan (`UploadedPhoto`) tanpa percabangan berdasarkan isi URL.
-  `StoredFile` memiliki dua turunan: foto produk dapat dilihat semua pengguna, sedangkan bukti
-  transfer hanya pemilik/staff/admin yang boleh melihat.
-- **Stok aman:** edit produk mengunci baris dengan `FOR UPDATE`, lalu menerapkan selisih terhadap
-  stok lama dalam transaksi. Foto lama hanya dihapus dari BYTEA jika tidak lagi dipakai produk,
-  toko, atau pengguna lain.
-- **Keutuhan data:** penghapusan produk ditolak jika sudah tercatat pada riwayat pesanan;
-  kategori yang masih dipakai juga tidak dapat dihapus. Pembaruan toko dan rekening disimpan
-  dalam satu transaksi.
+- Produk yang sudah tercatat di riwayat pesanan tidak bisa dihapus. Pengguna diminta mengosongkan stoknya.
+- Kategori yang masih dipakai produk tidak bisa dihapus.
+- ID kategori dibuat dari nama kategori (huruf kecil, spasi jadi tanda hubung).
 
-## Validasi
+## Uji manual
 
-Kompilasi seluruh modul dari `backend-java/`:
+Dengan database seed, login sebagai `staff@sortik.id`, lalu:
 
-```powershell
-javac -cp "lib/*" -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
-```
-
-Skenario manual yang perlu dijalankan dengan database seed: tambah/edit/hapus produk,
-pastikan perubahan stok tidak menimpa checkout, gunakan foto HTTPS dan unggahan, unduh foto,
-tambah/edit/hapus kategori (termasuk kategori yang masih dipakai), lalu ubah ongkir dan
-rekening sebagai admin.
+1. Tambah produk dengan foto tautan HTTPS, edit, lalu hapus.
+2. Coba hapus produk yang sudah ada di pesanan (harus ditolak).
+3. Tambah, ubah, dan hapus kategori. Coba hapus kategori yang masih dipakai (harus ditolak).
