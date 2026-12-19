@@ -50,8 +50,8 @@ Tanpa Maven, tanpa framework.
 | Driver DB | `postgresql-42.x.jar`, ditambahkan manual | ✅ caranya sama dengan Connector/J |
 | Input terminal | `Scanner` | dasar Java |
 | Baca `.env`, baca/tulis berkas | `java.nio.file.Files` | ❌ baru, kecil |
-| Hash sandi | `bcprov-jdk18on.jar` (Bouncy Castle), untuk Argon2id | ❌ baru, hanya Bebe |
-| Transaksi JDBC | `setAutoCommit(false)`, `commit()`, `rollback()` | ❌ baru, hanya Fadhil |
+| Hash sandi | `bcprov-jdk18on.jar` (Bouncy Castle), untuk Argon2id | ❌ baru, hanya Bintang Aura Aprilian |
+| Transaksi JDBC | `setAutoCommit(false)`, `commit()`, `rollback()` | ❌ baru, hanya Attaqi Fadhil Arifianto |
 
 Hanya **2 JAR** di `backend-java/lib/`, ikut di-commit supaya versi semua anggota sama.
 Bouncy Castle tetap dipakai karena sandi di database sudah berbentuk Argon2id; kalau diganti algoritma lain, akun lama tidak bisa login.

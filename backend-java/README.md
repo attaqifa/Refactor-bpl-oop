@@ -8,11 +8,13 @@ backend-java/
   src/id/ac/polinema/sortik/
     Main.java                membuat semua objek, menyambungkannya, lalu membuka menu
     core/                    dipakai semua modul: Database, Env, AppException, ConsoleIO, Menu, MainMenu
-    auth/      (Bebe)        login, daftar, lupa kata sandi
-    catalog/   (Arthur)      produk dan kategori
-    order/     (Fadhil)      keranjang dan pesanan
-    report/    (Hapidz)      laporan keuangan
+    auth/      login, daftar, lupa kata sandi
+    catalog/   produk dan kategori
+    order/     keranjang dan pesanan
+    report/    laporan keuangan
 ```
+
+Pemilik tiap modul ada di [README root](../README.md#tim).
 
 Isi tiap modul mengikuti pola yang sama:
 

@@ -8,10 +8,10 @@ Ini refactor sebagian: yang dipindah ke Java hanya fitur yang dipakai di alur de
 
 | Nama | Modul | Package |
 |---|---|---|
-| Bebe | Pengguna & Autentikasi | `auth` |
-| Arthur | Data Master (Katalog) | `catalog` |
-| Fadhil | Transaksi | `order` |
-| Hapidz | Laporan & Keuangan | `report` |
+| Bintang Aura Aprilian | Pengguna & Autentikasi | `auth` |
+| Averose Arthur | Data Master (Katalog) | `catalog` |
+| Attaqi Fadhil Arifianto | Transaksi | `order` |
+| Hafidz Azki | Laporan & Keuangan | `report` |
 | Bersama | Core (`Main`, `MainMenu`, `Database`, dst.) | `core` |
 
 ## Alur demo

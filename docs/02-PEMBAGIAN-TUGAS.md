@@ -2,10 +2,10 @@
 
 | Nama | Modul | Package | Branch |
 |---|---|---|---|
-| **Bebe** | Pengguna & Autentikasi | `auth` | `refactor/auth` |
-| **Fadhil** | Transaksi | `order` | `refactor/order` |
-| **Arthur** | Data Master (Katalog) | `catalog` | `refactor/catalog` |
-| **Hapidz** | Laporan & Keuangan | `report` | `refactor/report` |
+| **Bintang Aura Aprilian** | Pengguna & Autentikasi | `auth` | `refactor/auth` |
+| **Attaqi Fadhil Arifianto** | Transaksi | `order` | `refactor/order` |
+| **Averose Arthur** | Data Master (Katalog) | `catalog` | `refactor/catalog` |
+| **Hafidz Azki** | Laporan & Keuangan | `report` | `refactor/report` |
 
 > File ini menjelaskan **isi tiap modul di kode final** (`backend-java/`). Konsep dan aturan kode: [01-PANDUAN-TEKNIS](01-PANDUAN-TEKNIS.md). Gambar semua class: [class diagram kelompok](diagram/class-diagram-kelompok.png).
 
@@ -55,7 +55,7 @@ Sudah diuji jalan dengan akun `budi@sortik.id` (pembeli) dan `staff@sortik.id` (
 
 ---
 
-## 👤 Bebe: Pengguna & Autentikasi (`auth`)
+## 👤 Bintang Aura Aprilian: Pengguna & Autentikasi (`auth`)
 
 **Fitur:** login, daftar akun pembeli, lupa kata sandi, batas salah login 5 kali (dikunci 60 detik), `Session` selama program berjalan.
 
@@ -71,7 +71,7 @@ Sudah diuji jalan dengan akun `budi@sortik.id` (pembeli) dan `staff@sortik.id` (
 
 **DIP:** `AuthService(UserRepository, PasswordHasher)`.
 
-## 👤 Fadhil: Transaksi (`order`)
+## 👤 Attaqi Fadhil Arifianto: Transaksi (`order`)
 
 **Fitur:** keranjang, checkout (ambil di toko atau antar), lihat pesanan, konfirmasi bayar, majukan status sampai Selesai.
 
@@ -96,7 +96,7 @@ List<PaymentMethod> payments = List.of(new KasirPayment(), new TransferPayment()
 
 Saat checkout, "QRIS" muncul sebagai pilihan ke-3. Stub dipakai karena kolom `bayar` di database hanya menerima dua nilai. Setelah demo, kembalikan kedua baris itu.
 
-## 👤 Arthur: Data Master / Katalog (`catalog`)
+## 👤 Averose Arthur: Data Master / Katalog (`catalog`)
 
 **Fitur:** lihat produk dan kategori. Staff/admin bisa menambah, mengedit, dan menghapus produk serta kategori. Foto produk berupa satu tautan HTTPS.
 
@@ -110,7 +110,7 @@ Saat checkout, "QRIS" muncul sebagai pilihan ke-3. Stub dipakai karena kolom `ba
 
 **DIP:** `ProductService(ProductRepository)`, `CategoryService(CategoryRepository)`.
 
-## 👤 Hapidz: Laporan & Keuangan (`report`)
+## 👤 Hafidz Azki: Laporan & Keuangan (`report`)
 
 **Fitur:** laporan keuangan di terminal (pendapatan, pengeluaran, laba). Menunya hanya muncul untuk staff/admin.
 

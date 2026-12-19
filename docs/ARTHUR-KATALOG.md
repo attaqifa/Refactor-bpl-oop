@@ -1,4 +1,4 @@
-# Modul Katalog (Arthur)
+# Modul Katalog (Averose Arthur)
 
 ## Cakupan
 
