@@ -5,11 +5,13 @@
 > Tanggal kumpul belum pasti, jadi patokannya **fase**, bukan minggu. Target: **semua selesai dalam 1-2 minggu.**
 > Pindah langkah begitu syarat "selesai kalau" terpenuhi, tidak perlu menunggu jadwal.
 
-## Kondisi Terbaru (17 Desember 2026)
+## Kondisi Terbaru (19 Desember 2026)
 
-- Keempat modul (auth, katalog, transaksi, laporan) sudah masuk `main` dan bisa dikompilasi.
-- Laporan dipangkas: hanya pendapatan, pengeluaran, laba, tampil di terminal. Tanpa CSV/TSV dan tanpa menu kelola pengeluaran.
-- Sisa: uji alur demo dengan 3 akun (2.4), bersih-bersih folder lama (2.6), class diagram + dokumen individu (2.7), latihan demo (2.8, 2.9).
+- Keempat modul (auth, katalog, transaksi, laporan) sudah masuk `main`, bisa dikompilasi, dan alur demo sudah diuji jalan dengan akun pembeli dan staff.
+- Folder lama `backend/` dan `public/` sudah dihapus. Skema dan data database dipindah ke `db/` (langkah 2.6).
+- Class diagram kelompok sudah ada di [diagram/class-diagram-kelompok.png](diagram/class-diagram-kelompok.png) (langkah 2.7).
+- Demo OCP modul Transaksi (`QrisPayment` + `StubOrderRepository`) sudah siap dan diuji (langkah 2.8).
+- Sisa: dokumen individu tiap orang, latihan tanya jawab (2.9), dan commit/PR yang lebih merata.
 
 Tabel di bawah adalah rencana awal.
 
@@ -19,7 +21,7 @@ Tabel di bawah adalah rencana awal.
 
 | Tanda | Artinya |
 |---|---|
-| `B3`, `A2`, `F5`, `H4` | Kode langkah: **B**ebe, **A**rthur, **F**adhil, **H**apidz. Kerjakan urut dari angka kecil |
+| `B3`, `A2`, `F5`, `H4` | Kode langkah: **B** Bintang Aura Aprilian, **A** Averose Arthur, **F** Attaqi Fadhil Arifianto, **H** Hafidz Azki. Kerjakan urut dari angka kecil |
 | 📤 | Buat **PR** setelah langkah ini (minta 1 teman review) |
 | 🔔 | **Kabari grup**: ada teman yang menunggu langkah ini |
 | ⏸ | **Tunggu** teman dulu (lihat tabel Titik Temu) |
@@ -35,10 +37,10 @@ FASE 0  Persiapan bersama (1-2 hari)
         Core lengkap + database di tiap laptop + interface penghubung
         ─────────────────────────────────────────────────────────────
 FASE 1  Semua jalan BERSAMAAN, pakai stub
-        Bebe   B1 → B8   (auth)
-        Arthur A1 → A5   (katalog)
-        Fadhil F1 → F6   (transaksi)
-        Hapidz H1 → H8   (laporan)
+        Bintang Aura Aprilian   B1 → B8   (auth)
+        Averose Arthur A1 → A5   (katalog)
+        Attaqi Fadhil Arifianto F1 → F6   (transaksi)
+        Hafidz Azki H1 → H8   (laporan)
         Titik temu: TT1 (login jadi), TT2 (produk jadi)
         ─────────────────────────────────────────────────────────────
 FASE 2  Gabung → uji alur demo → bersih-bersih → diagram → latihan demo
@@ -57,9 +59,9 @@ Kerjakan urut. Fase 1 **baru boleh mulai** kalau semua kotak sudah dicentang.
 | 0.3 | `MainMenu` juga menangkap `Exception` → cetak `"Terjadi kesalahan."` | siapa saja | ✅ |
 | 0.4 | Buat `backend-java/.env.example` berisi `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` (tanpa password asli) | siapa saja | ✅ |
 | 0.5 | PR `refactor/core` → `main` | bersama | ✅ |
-| 0.6 | **Tiap orang:** pasang PostgreSQL, jalankan `skema.sql` → file di `migrasi/` → `seed.sql` (semua di `backend/db/`), salin `.env.example` jadi `.env`, program jalan menampilkan menu kosong. Langkah lengkap: [README](../README.md#mulai-cepat) | semua | ⬜ |
-| 0.7 | **Bebe:** tulis kerangka `User` (abstract, method saja) + `Session` → PR | Bebe | ⬜ |
-| 0.8 | **Arthur:** tulis `Product` (entity) + `ProductRepository` (interface, method saja) → PR | Arthur | ⬜ |
+| 0.6 | **Tiap orang:** pasang PostgreSQL, jalankan `skema.sql` → file di `migrasi/` → `seed.sql` (semua di `db/`), salin `.env.example` jadi `.env`, program jalan menampilkan menu kosong. Langkah lengkap: [README](../README.md#mulai-cepat) | semua | ⬜ |
+| 0.7 | **Bintang Aura Aprilian:** tulis kerangka `User` (abstract, method saja) + `Session` → PR | Bintang Aura Aprilian | ⬜ |
+| 0.8 | **Averose Arthur:** tulis `Product` (entity) + `ProductRepository` (interface, method saja) → PR | Averose Arthur | ⬜ |
 | 0.9 | Semua `git merge main` ke branch masing-masing | semua | ⬜ |
 
 ✅ **Fase 0 selesai kalau:** di laptop semua orang program jalan, terhubung ke database, dan `User`, `Session`, `ProductRepository` sudah ada di branch masing-masing.
@@ -80,7 +82,7 @@ Commit setiap selesai 1 langkah. Jangan menumpuk.
 
 ---
 
-## FASE 1: Bebe (`refactor/auth`) ⭐ prioritas, ditunggu semua
+## FASE 1: Bintang Aura Aprilian (`refactor/auth`) ⭐ prioritas, ditunggu semua
 
 | Kode | Kerjakan | Selesai kalau | Ukuran |
 |---|---|---|---|
@@ -94,7 +96,7 @@ Commit setiap selesai 1 langkah. Jangan menumpuk.
 
 ---
 
-## FASE 1: Arthur (`refactor/catalog`)
+## FASE 1: Averose Arthur (`refactor/catalog`)
 
 | Kode | Kerjakan | Selesai kalau | Ukuran |
 |---|---|---|---|
@@ -105,7 +107,7 @@ Commit setiap selesai 1 langkah. Jangan menumpuk.
 
 ---
 
-## FASE 1: Fadhil (`refactor/order`) ⭐ paling sulit
+## FASE 1: Attaqi Fadhil Arifianto (`refactor/order`) ⭐ paling sulit
 
 | Kode | Kerjakan | Selesai kalau | Ukuran |
 |---|---|---|---|
@@ -119,7 +121,7 @@ Commit setiap selesai 1 langkah. Jangan menumpuk.
 
 ---
 
-## FASE 1: Hapidz (`refactor/report`) ⭐ tidak menunggu siapa pun
+## FASE 1: Hafidz Azki (`refactor/report`) ⭐ tidak menunggu siapa pun
 
 | Kode | Kerjakan | Selesai kalau | Ukuran |
 |---|---|---|---|
@@ -135,8 +137,8 @@ Commit setiap selesai 1 langkah. Jangan menumpuk.
 
 | Kode | Terjadi saat | Yang harus dilakukan | Siapa |
 |---|---|---|---|
-| **TT1** | Bebe selesai B3 (login jadi) | `git merge main`, hapus `StubUser`, pakai `Session` asli | Arthur, Fadhil, Hapidz |
-| **TT2** | Arthur selesai A2 (produk jadi) | ganti `StubProductRepository` → `JdbcProductRepository` di `Main.java` | Fadhil |
+| **TT1** | Bintang Aura Aprilian selesai B3 (login jadi) | `git merge main`, hapus `StubUser`, pakai `Session` asli | Averose Arthur, Attaqi Fadhil Arifianto, Hafidz Azki |
+| **TT2** | Averose Arthur selesai A2 (produk jadi) | ganti `StubProductRepository` → `JdbcProductRepository` di `Main.java` | Attaqi Fadhil Arifianto |
 
 > Kalau titik temu terlambat, **jangan berhenti**: lanjutkan langkah berikutnya yang tidak bergantung, tetap pakai stub.
 > `Main.java` diubah semua orang, jadi cukup **tambah baris**, jangan merapikan baris milik teman (mengurangi conflict).
@@ -151,12 +153,12 @@ Kerjakan urut:
 |---|---|---|---|
 | 2.1 | Semua PR terakhir masuk `main`, semua `git merge main` | semua | tidak ada PR terbuka |
 | 2.2 | `Main.java`: semua `Stub...` diganti `Jdbc...` | 1 orang, lewat PR | `grep Stub Main.java` kosong (kecuali demo OCP) |
-| 2.3 | `MainMenu` hanya menampilkan menu yang boleh dibuka peran yang login (`user.bolehXxx()`) | Bebe + Hapidz | pembeli tidak melihat menu admin |
-| 2.4 | Uji **alur demo** dengan 3 akun: login → lihat produk → keranjang → checkout → bayar → ubah status → laporan | semua | alur jalan tanpa error |
+| 2.3 | `MainMenu` hanya menampilkan menu yang boleh dibuka peran yang login (`user.bolehXxx()`) | Bintang Aura Aprilian + Hafidz Azki | pembeli tidak melihat menu admin |
+| 2.4 | Uji **alur demo** dengan 3 akun: login → lihat produk → keranjang → checkout → bayar → ubah status → laporan | semua | ✅ alur jalan tanpa error |
 | 2.5 | Perbaiki bug dari 2.4 (pemilik modul yang memperbaiki) | pemilik modul | 2.4 diulang, lolos |
-| 2.6 | **Pindahkan dulu** `backend/db/` (skema, migrasi, seed) ke `db/`, lalu hapus folder `backend/` dan `public/` lama. Perbarui path di README root | 1 orang, lewat PR | repo hanya berisi Java + `db/` + docs |
-| 2.7 | Class diagram kelompok + dokumen individu (maks 2 halaman) | semua | file PNG/PDF ada |
-| 2.8 | Latihan demo OCP: `QrisPayment`, `HtmlPrintExporter`, sumber foto baru | masing-masing | bisa menambah class baru < 5 menit |
+| 2.6 | **Pindahkan dulu** `backend/db/` (skema, migrasi, seed) ke `db/`, lalu hapus folder `backend/` dan `public/` lama. Perbarui path di README root | 1 orang, lewat PR | ✅ repo hanya berisi Java + `db/` + docs |
+| 2.7 | Class diagram kelompok + dokumen individu (maks 2 halaman) | semua | ✅ diagram kelompok ada, dokumen individu per orang |
+| 2.8 | Latihan demo OCP: `QrisPayment` (siap), `HtmlPrintExporter`, sumber foto baru | masing-masing | bisa menambah class baru < 5 menit |
 | 2.9 | Latihan tanya jawab: saling tanya "kenapa class ini begini?" | semua | bisa menjawab tanpa lihat catatan |
 
 ---

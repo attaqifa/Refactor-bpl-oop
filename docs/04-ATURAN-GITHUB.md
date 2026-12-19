@@ -15,10 +15,10 @@
 
 | Orang | Modul | Branch |
 |---|---|---|
-| Bebe | Pengguna & Autentikasi | `refactor/auth` |
-| Arthur | Data Master | `refactor/catalog` |
-| Fadhil | Transaksi | `refactor/order` |
-| Hapidz | Laporan & Keuangan | `refactor/report` |
+| Bintang Aura Aprilian | Pengguna & Autentikasi | `refactor/auth` |
+| Averose Arthur | Data Master | `refactor/catalog` |
+| Attaqi Fadhil Arifianto | Transaksi | `refactor/order` |
+| Hafidz Azki | Laporan & Keuangan | `refactor/report` |
 | Bersama | Proyek Java + kode bersama (`Main`, `Database`, dll.) | `refactor/core` |
 
 ---
